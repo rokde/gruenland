@@ -1,0 +1,283 @@
+{
+ "_info": "Alle Kacheln: Quelle (relativ zu quellen/) -> Name. geom: mit der Geometrie dieser Quelle vermessen. Neu aufbauen: python3 tools/build_tiles.py --all",
+ "tiles": [
+  {
+   "src": "wueste/wueste.png",
+   "name": "wueste"
+  },
+  {
+   "src": "wueste/wueste_brunnen.png",
+   "name": "wueste_brunnen"
+  },
+  {
+   "src": "wueste/wueste_teich.png",
+   "name": "wueste_teich"
+  },
+  {
+   "src": "wueste/wueste_zelt.png",
+   "name": "wueste_zelt"
+  },
+  {
+   "src": "steppe/steppe.png",
+   "name": "steppe"
+  },
+  {
+   "src": "steppe/steppe_acker.png",
+   "name": "steppe_acker"
+  },
+  {
+   "src": "steppe/steppe_brunnen.png",
+   "name": "steppe_brunnen"
+  },
+  {
+   "src": "steppe/steppe_lehmhaus.png",
+   "name": "steppe_lehmhaus"
+  },
+  {
+   "src": "steppe/steppe_teich.png",
+   "name": "steppe_teich"
+  },
+  {
+   "src": "steppe/steppe_wald.png",
+   "name": "steppe_wald"
+  },
+  {
+   "src": "steppe/steppe_zelt.png",
+   "name": "steppe_zelt"
+  },
+  {
+   "src": "grasland/grasland.png",
+   "name": "grasland"
+  },
+  {
+   "src": "grasland/grasland_acker.png",
+   "name": "grasland_acker"
+  },
+  {
+   "src": "grasland/grasland_brunnen.png",
+   "name": "grasland_brunnen"
+  },
+  {
+   "src": "grasland/grasland_hofhaus.png",
+   "name": "grasland_hofhaus"
+  },
+  {
+   "src": "grasland/grasland_lehmhaus.png",
+   "name": "grasland_lehmhaus"
+  },
+  {
+   "src": "grasland/grasland_teich.png",
+   "name": "grasland_teich"
+  },
+  {
+   "src": "grasland/grasland_wald.png",
+   "name": "grasland_wald"
+  },
+  {
+   "src": "grasland/grasland_zelt.png",
+   "name": "grasland_zelt"
+  },
+  {
+   "src": "oase/oase.png",
+   "name": "oase"
+  },
+  {
+   "src": "oase/oase_acker.png",
+   "name": "oase_acker"
+  },
+  {
+   "src": "oase/oase_brunnen.png",
+   "name": "oase_brunnen"
+  },
+  {
+   "src": "oase/oase_hain.png",
+   "name": "oase_hain"
+  },
+  {
+   "src": "oase/oase_hofhaus.png",
+   "name": "oase_hofhaus"
+  },
+  {
+   "src": "oase/oase_lehmhaus.png",
+   "name": "oase_lehmhaus"
+  },
+  {
+   "src": "oase/oase_teich.png",
+   "name": "oase_teich"
+  },
+  {
+   "src": "oase/oase_wald.png",
+   "name": "oase_wald"
+  },
+  {
+   "src": "oase/oase_zelt.png",
+   "name": "oase_zelt"
+  },
+  {
+   "src": "fels/fels.png",
+   "name": "fels"
+  },
+  {
+   "src": "fels/fels_brunnen.png",
+   "name": "fels_brunnen"
+  },
+  {
+   "src": "fels/fels_lehmhaus.png",
+   "name": "fels_lehmhaus"
+  },
+  {
+   "src": "fels/fels_zelt.png",
+   "name": "fels_zelt"
+  },
+  {
+   "src": "grasland/grasland_obsthain.png",
+   "name": "grasland_hain"
+  },
+  {
+   "src": "steppe/steppe_muehle_ohne_fluegel.png",
+   "name": "steppe_muehle_ohne"
+  },
+  {
+   "src": "steppe/steppe_muehle.png",
+   "name": "steppe_muehle",
+   "geom": "steppe/steppe_muehle_ohne_fluegel.png"
+  },
+  {
+   "src": "grasland/grasland_muehle_ohne_fluegel.png",
+   "name": "grasland_muehle_ohne"
+  },
+  {
+   "src": "grasland/grasland_muehle.png",
+   "name": "grasland_muehle",
+   "geom": "grasland/grasland_muehle_ohne_fluegel.png"
+  },
+  {
+   "src": "oase/oase_muehle_ohne_rad.png",
+   "name": "oase_muehle_ohne"
+  },
+  {
+   "src": "oase/oase_muehle.png",
+   "name": "oase_muehle",
+   "geom": "oase/oase_muehle_ohne_rad.png"
+  },
+  {
+   "src": "fels/fels_muehle_ohne_rad.png",
+   "name": "fels_muehle_ohne"
+  },
+  {
+   "src": "fels/fels_muehle.png",
+   "name": "fels_muehle",
+   "geom": "fels/fels_muehle_ohne_rad.png"
+  },
+  {
+   "src": "fluss/wueste_fluss.png",
+   "name": "wueste_fluss"
+  },
+  {
+   "src": "fluss/wueste_fluss_teich.png",
+   "name": "wueste_fluss_teich"
+  },
+  {
+   "src": "fluss/wueste_fluss_zelt.png",
+   "name": "wueste_fluss_zelt"
+  },
+  {
+   "src": "fluss/steppe_fluss.png",
+   "name": "steppe_fluss"
+  },
+  {
+   "src": "fluss/steppe_fluss_acker.png",
+   "name": "steppe_fluss_acker"
+  },
+  {
+   "src": "fluss/steppe_fluss_brunnen.png",
+   "name": "steppe_fluss_brunnen"
+  },
+  {
+   "src": "fluss/steppe_fluss_hain.png",
+   "name": "steppe_fluss_hain"
+  },
+  {
+   "src": "fluss/steppe_fluss_lehmhaus.png",
+   "name": "steppe_fluss_lehmhaus"
+  },
+  {
+   "src": "fluss/steppe_fluss_muehle.png",
+   "name": "steppe_fluss_muehle"
+  },
+  {
+   "src": "fluss/steppe_fluss_teich.png",
+   "name": "steppe_fluss_teich"
+  },
+  {
+   "src": "fluss/steppe_fluss_zelt.png",
+   "name": "steppe_fluss_zelt"
+  },
+  {
+   "src": "fluss/grasland_fluss.png",
+   "name": "grasland_fluss"
+  },
+  {
+   "src": "fluss/grasland_fluss_acker.png",
+   "name": "grasland_fluss_acker"
+  },
+  {
+   "src": "fluss/grasland_fluss_brunnen.png",
+   "name": "grasland_fluss_brunnen"
+  },
+  {
+   "src": "fluss/grasland_fluss_hain.png",
+   "name": "grasland_fluss_hain"
+  },
+  {
+   "src": "fluss/grasland_fluss_lehmhaus.png",
+   "name": "grasland_fluss_lehmhaus"
+  },
+  {
+   "src": "fluss/grasland_fluss_muehle.png",
+   "name": "grasland_fluss_muehle"
+  },
+  {
+   "src": "fluss/grasland_fluss_teich.png",
+   "name": "grasland_fluss_teich"
+  },
+  {
+   "src": "fluss/grasland_fluss_zelt.png",
+   "name": "grasland_fluss_zelt"
+  },
+  {
+   "src": "fluss/wueste_fluess_brunnen.png",
+   "name": "wueste_fluss_brunnen"
+  },
+  {
+   "src": "fluss/grasland_fluss_hofhaus_original.png",
+   "name": "grasland_fluss_hofhaus"
+  },
+  {
+   "src": "fluss/grasland_fluss_lehmhaus_ohne_rad.png",
+   "name": "grasland_fluss_lehmhaus_ohne"
+  },
+  {
+   "src": "fluss/grasland_fluss_muehle_ohne_rad.png",
+   "name": "grasland_fluss_muehle_ohne"
+  },
+  {
+   "src": "fluss/steppe_fluss_lehmhaus_ohne_rad.png",
+   "name": "steppe_fluss_lehmhaus_ohne"
+  },
+  {
+   "src": "fluss/steppe_fluss_muehle_ohne_rad.png",
+   "name": "steppe_fluss_muehle_ohne"
+  },
+  {
+   "src": "fluss/grasland_fluss_wald.png",
+   "name": "grasland_fluss_wald",
+   "geom": "fluss/grasland_fluss_acker.png"
+  },
+  {
+   "src": "fluss/steppe_fluss_wald.png",
+   "name": "steppe_fluss_wald",
+   "geom": "fluss/grasland_fluss_acker.png"
+  }
+ ]
+}

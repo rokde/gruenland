@@ -5,8 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Grünland</title>
 <meta name="claude:search" content="Grünland ist ein entspanntes Solo-Aufbauspiel auf Hexfeldern: Man startet auf einem einzelnen Wüstenfeld, bewässert es, lässt Vegetation wachsen, baut Brunnen, Äcker, Wälder und Häuser und kauft angrenzendes Land dazu. Eine Vorschau zeigt mit kleinen Plaketten, wie ein Bauwerk auf die Nachbarfelder wirkt. Rundenbasiert in Tagen und Jahreszeiten mit Tageszusammenfassung, ohne Zeitdruck und ohne Scheitern.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-64.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#24513f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Grünland">
+<style>@font-face{font-family:'Baloo 2';font-weight:600;font-display:swap;src:url(fonts/baloo-2-latin-600.woff2) format('woff2')}@font-face{font-family:'Baloo 2';font-weight:800;font-display:swap;src:url(fonts/baloo-2-latin-800.woff2) format('woff2')}@font-face{font-family:'Nunito';font-weight:400;font-display:swap;src:url(fonts/nunito-latin-400.woff2) format('woff2')}@font-face{font-family:'Nunito';font-weight:600;font-display:swap;src:url(fonts/nunito-latin-600.woff2) format('woff2')}@font-face{font-family:'Nunito';font-weight:800;font-display:swap;src:url(fonts/nunito-latin-800.woff2) format('woff2')}</style>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#efd59c,#2b2016);--top:light-dark(#24513f,#16352a);--topink:#fbf1da;--ink:light-dark(#33261a,#f4e7cc);--mut:light-dark(#7a6243,#c9b48f);--card:light-dark(#fff8ea,#33271b);--soft:light-dark(#f6ead0,#40311f);--line:light-dark(#e2cfa6,#5a4630);--acc:#2f8f6a;--sun:#f0a032;--neg:#c2412b}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -62,9 +67,9 @@ header{background:var(--top);color:var(--topink);padding:calc(env(safe-area-inse
 .hx-top{stroke:rgba(80,55,20,.35);stroke-width:1.2}
 .rim{fill:none;stroke:rgba(255,255,255,.35);stroke-width:1.5}
 .fr{opacity:.55}
-.sel{fill:none;stroke:var(--sun);stroke-width:4;stroke-dasharray:10 6;animation:march 1.2s linear infinite}
+.selg{fill:#ffe08a;fill-opacity:.10;stroke:#ffcf5a;stroke-width:9;stroke-opacity:.55;stroke-linejoin:round;filter:url(#glow);animation:pulse 2.4s ease-in-out infinite}.sel{fill:none;stroke:#fff6d6;stroke-width:2.2;stroke-linejoin:round}@keyframes pulse{50%{stroke-opacity:.25;fill-opacity:.04}}@media (prefers-reduced-motion:reduce){.selg{animation:none}}#tiles,#tiles *{pointer-events:none}#hits polygon{fill:transparent;cursor:pointer}
 @keyframes march{to{stroke-dashoffset:-32}}
-.aff{stroke-width:3;stroke-dasharray:4 4}
+.aff{stroke-width:1.6;stroke-opacity:.75;stroke-linejoin:round}
 .bd text{font:800 11px Nunito,sans-serif;fill:#33261a}
 .float{animation:rise 2.4s ease-out forwards}
 @keyframes rise{0%{opacity:0;transform:translateY(6px)}15%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}
@@ -100,8 +105,8 @@ header{background:var(--top);color:var(--topink);padding:calc(env(safe-area-inse
       <linearGradient id="tentB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3e2c20"/><stop offset="1" stop-color="#1e140e"/></linearGradient>
       <radialGradient id="fire" cx=".5" cy=".7" r=".6"><stop offset="0" stop-color="#fff2a0"/><stop offset=".5" stop-color="#ffa030"/><stop offset="1" stop-color="#d0401a" stop-opacity="0"/></radialGradient>
       <radialGradient id="gW" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#6fb4ea"/><stop offset="1" stop-color="#2f78b8"/></radialGradient>
-    </defs>
-    <g id="cam"><g id="tiles"></g><g id="fx"></g><g id="fl"></g></g>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.6"/></filter><filter id="affg" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter></defs>
+    <g id="cam"><g id="tiles"></g><g id="drops" pointer-events="none"></g><g id="fx"></g><g id="fl"></g><g id="hits"></g></g>
   </svg>
   <div id="toast" role="status"></div>
   <div id="zoom"><button id="zin" aria-label="Hineinzoomen">+</button><button id="zout" aria-label="Herauszoomen">−</button><button id="zhome" aria-label="Auf Auswahl zentrieren">◎</button></div>
@@ -131,6 +136,12 @@ header{background:var(--top);color:var(--topink);padding:calc(env(safe-area-inse
 .act.wide{width:auto;flex:1;flex-direction:row;gap:10px;padding:6px 12px;justify-content:flex-start}
 .act.wide b{font-size:15px}.act.wide span{font-size:13px;justify-content:flex-start}
 #foot{display:flex;gap:10px;align-items:center}
+#grip{position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:64px;height:24px;border:0;border-radius:12px 12px 0 0;background:var(--card);display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 -4px 8px rgba(60,40,10,.12)}
+#grip i{display:block;width:22px;height:8px;border:solid var(--mut);border-width:2.5px 2.5px 0 0;transform:rotate(135deg) translate(2px,-2px);width:9px;height:9px;transition:transform .2s}
+#panel.min #grip i{transform:rotate(-45deg) translate(-1px,2px)}
+#panel.min #acts,#panel.min #info p,#panel.min #info .prev{display:none}
+#panel.min{gap:6px;padding-top:8px}
+#panel.min #info{min-height:0}
 #ap{flex:1;font-size:13px;font-weight:700;color:var(--mut)}
 #ap i{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--acc);margin-right:3px;vertical-align:-1px}
 #ap i.u{background:var(--line)}
@@ -138,6 +149,7 @@ header{background:var(--top);color:var(--topink);padding:calc(env(safe-area-inse
 #end:active{transform:translateY(2px);box-shadow:0 1px 0 #1f6a4d}
 </style>
 <section id="panel">
+  <button id="grip" aria-label="Aktionsleiste ein- oder ausklappen" aria-expanded="true"><i></i></button>
   <div id="info"></div>
   <div id="acts"></div>
   <div id="foot"><div id="ap"></div><button id="end">Tag beenden</button></div>
@@ -632,8 +644,9 @@ function baseDeco(h,tk,built){
   return '';
 }
 // Gemalte Kacheln (Bilddateien), wo vorhanden; sonst gezeichnete Variante
-const IMG={"fels":[404,388,201.9,179.8],"fels_s":[429,413,226.9,204.8],"fluss":[403,392,201.4,181.3],"fluss_s":[428,416,226.4,205.3],"grasland":[403,429,201.4,180.6],"grasland_s":[429,453,227.4,204.6],"oase":[403,406,201.4,180.6],"oase_s":[428,432,226.4,206.6],"steppe":[403,393,201.4,180.1],"steppe_s":[429,418,227.4,205.1],"wueste":[403,394,201.0,180.9],"wueste_s":[430,419,228.0,205.9],"steppe_lehmhaus":[403,393,201.4,180.1],"steppe_lehmhaus_s":[429,418,227.4,205.1],"grasland_muehle":[403,451,201.7,204.9],"grasland_muehle_s":[429,477,227.7,230.9],"oase_hofhaus":[404,406,201.7,182.9],"oase_hofhaus_s":[429,432,226.7,208.9],"fels_zelt":[404,386,201.8,183.2],"fels_zelt_s":[429,412,226.8,209.2],"wueste_brunnen":[403,394,201.0,180.8],"wueste_brunnen_s":[430,419,228.0,205.8],"wueste_teich":[403,394,201.0,180.9],"wueste_teich_s":[430,419,228.0,205.9],"wueste_zelt":[403,394,201.0,180.9],"wueste_zelt_s":[430,419,228.0,205.9],"steppe_acker":[403,393,201.4,180.1],"steppe_acker_s":[429,418,227.4,205.1],"steppe_brunnen":[403,393,201.4,180.1],"steppe_brunnen_s":[429,418,227.4,205.1],"steppe_muehle_ohne":[403,393,201.4,180.1],"steppe_muehle_ohne_s":[429,418,227.4,205.1],"steppe_muehle":[403,414,201.4,201.1],"steppe_muehle_s":[429,438,227.4,225.1],"steppe_teich":[403,393,201.4,180.2],"steppe_teich_s":[429,418,227.4,205.2],"steppe_wald":[403,393,201.4,180.1],"steppe_wald_s":[429,418,227.4,205.1],"steppe_zelt":[403,393,201.4,180.1],"steppe_zelt_s":[429,418,227.4,205.1],"grasland_acker":[403,429,201.7,182.8],"grasland_acker_s":[429,454,227.7,207.8],"grasland_brunnen":[403,429,201.4,183.3],"grasland_brunnen_s":[429,454,227.4,208.3],"grasland_hofhaus":[403,428,201.7,182.9],"grasland_hofhaus_s":[429,453,227.7,207.9],"grasland_lehmhaus":[403,429,201.7,182.8],"grasland_lehmhaus_s":[429,454,227.7,207.8],"grasland_muehle_ohne":[403,429,201.7,182.9],"grasland_muehle_ohne_s":[429,454,227.7,207.9],"grasland_teich":[403,429,201.7,182.8],"grasland_teich_s":[429,454,227.7,207.8],"grasland_wald":[403,429,201.7,182.8],"grasland_wald_s":[429,454,227.7,207.8],"grasland_zelt":[403,428,201.4,183.0],"grasland_zelt_s":[429,453,227.4,208.0],"grasland_hain":[403,428,201.7,182.7],"grasland_hain_s":[429,453,227.7,207.7],"grasland_fluss":[403,392,201.4,181.3],"grasland_fluss_s":[428,416,226.4,205.3],"grasland_fluss_acker":[403,390,201.1,183.4],"grasland_fluss_acker_s":[429,415,227.1,208.4],"grasland_fluss_brunnen":[403,390,201.1,183.4],"grasland_fluss_brunnen_s":[429,415,227.1,208.4],"grasland_fluss_hain":[403,390,201.1,183.4],"grasland_fluss_hain_s":[429,415,227.1,208.4],"grasland_fluss_hofhaus":[403,390,201.1,183.3],"grasland_fluss_hofhaus_s":[429,415,227.1,208.3],"grasland_fluss_lehmhaus":[403,390,201.1,183.3],"grasland_fluss_lehmhaus_s":[429,415,227.1,208.3],"grasland_fluss_lehmhaus_ohne":[403,390,201.1,183.4],"grasland_fluss_lehmhaus_ohne_s":[429,415,227.1,208.4],"grasland_fluss_muehle":[403,390,201.1,183.3],"grasland_fluss_muehle_s":[429,415,227.1,208.3],"grasland_fluss_muehle_ohne":[403,390,201.1,183.4],"grasland_fluss_muehle_ohne_s":[429,415,227.1,208.4],"grasland_fluss_teich":[403,390,201.1,183.4],"grasland_fluss_teich_s":[429,415,227.1,208.4],"grasland_fluss_wald":[403,390,201.1,183.4],"grasland_fluss_wald_s":[429,415,227.1,208.4],"grasland_fluss_zelt":[403,390,201.1,183.3],"grasland_fluss_zelt_s":[429,415,227.1,208.3],"steppe_fluss_acker":[403,390,201.1,183.4],"steppe_fluss_acker_s":[429,415,227.1,208.4],"steppe_fluss_lehmhaus":[403,390,201.1,183.4],"steppe_fluss_lehmhaus_s":[429,415,227.1,208.4],"steppe_fluss_lehmhaus_ohne":[403,390,201.1,183.4],"steppe_fluss_lehmhaus_ohne_s":[429,415,227.1,208.4],"steppe_fluss_muehle":[403,390,201.1,183.4],"steppe_fluss_muehle_s":[429,415,227.1,208.4],"steppe_fluss_wald":[403,390,201.1,183.4],"steppe_fluss_wald_s":[429,415,227.1,208.4],"wueste_fluss_brunnen":[403,391,201.1,183.6],"wueste_fluss_brunnen_s":[428,415,226.1,207.6],"wueste_fluss_teich":[403,391,201.1,183.5],"wueste_fluss_teich_s":[428,415,226.1,207.5],"wueste_fluss_zelt":[403,390,201.1,183.4],"wueste_fluss_zelt_s":[429,415,227.1,208.4],"fels_brunnen":[404,386,201.8,183.2],"fels_brunnen_s":[429,412,226.8,209.2],"fels_lehmhaus":[404,386,201.8,182.9],"fels_lehmhaus_s":[429,412,226.8,208.9],"fels_muehle_ohne":[404,387,201.8,183.3],"fels_muehle_ohne_s":[429,413,226.8,209.3],"fels_muehle":[404,410,201.8,206.3],"fels_muehle_s":[429,436,226.8,232.3],"oase_acker":[404,406,201.7,183.0],"oase_acker_s":[429,432,226.7,209.0],"oase_brunnen":[404,406,201.7,183.0],"oase_brunnen_s":[429,432,226.7,209.0],"oase_hain":[404,406,201.7,183.0],"oase_hain_s":[429,432,226.7,209.0],"oase_lehmhaus":[404,406,201.7,182.9],"oase_lehmhaus_s":[429,432,226.7,208.9],"oase_muehle_ohne":[404,406,201.7,183.0],"oase_muehle_ohne_s":[429,432,226.7,209.0],"oase_teich":[404,406,201.7,183.0],"oase_teich_s":[429,432,226.7,209.0],"oase_wald":[404,406,201.7,183.0],"oase_wald_s":[429,432,226.7,209.0],"oase_zelt":[404,406,201.7,183.2],"oase_zelt_s":[429,432,226.7,209.2],"oase_muehle":[404,406,201.7,183.0],"oase_muehle_s":[429,432,226.7,209.0],"wueste_fluss":[403,390,201.1,183.5],"wueste_fluss_s":[429,415,227.1,208.5],"steppe_fluss":[403,390,201.4,183.5],"steppe_fluss_s":[429,415,227.4,208.5],"steppe_fluss_brunnen":[403,390,201.1,183.4],"steppe_fluss_brunnen_s":[429,415,227.1,208.4],"steppe_fluss_hain":[403,390,201.1,183.4],"steppe_fluss_hain_s":[429,415,227.1,208.4],"steppe_fluss_teich":[403,390,201.1,183.3],"steppe_fluss_teich_s":[429,415,227.1,208.3],"steppe_fluss_zelt":[403,390,201.1,183.4],"steppe_fluss_zelt_s":[429,415,227.1,208.4],"steppe_fluss_muehle_ohne":[403,390,201.1,183.4],"steppe_fluss_muehle_ohne_s":[429,415,227.1,208.4]};
-const IK=(R*Math.sqrt(3))/400;
+const EXTPOS={"wueste_zelt":{"garten":[-2.5,14.0],"zisterne":[-5.5,15.5]},"steppe_lehmhaus":{"garten":[-8.5,11.0],"zisterne":[-8.5,14.0]},"steppe_zelt":{"garten":[0.5,14.0],"zisterne":[-5.5,15.5]},"grasland_hofhaus":{"garten":[-5.5,12.5],"zisterne":[-5.5,15.5]},"grasland_lehmhaus":{"garten":[-2.5,14.0],"zisterne":[-5.5,15.5]},"grasland_zelt":{"garten":[-2.5,14.0],"zisterne":[-5.5,15.5]},"oase_hofhaus":{"garten":[-2.5,14.0],"zisterne":[-5.5,15.5]},"oase_lehmhaus":{"garten":[-2.5,14.0],"zisterne":[0.5,11.0]},"oase_zelt":{"garten":[-2.5,14.0],"zisterne":[-1.0,17.0]},"fels_lehmhaus":{"garten":[-5.5,12.5],"zisterne":[-8.5,14.0]},"fels_zelt":{"garten":[-5.5,12.5],"zisterne":[-8.5,14.0]},"wueste_fluss_zelt":{"garten":[-13.0,8.0],"zisterne":[-11.5,12.5]},"steppe_fluss_lehmhaus":{"garten":[-10.0,6.5],"zisterne":[-14.5,3.5]},"steppe_fluss_zelt":{"garten":[14.0,-1.0],"zisterne":[-11.5,12.5]},"grasland_fluss_lehmhaus":{"garten":[-10.0,6.5],"zisterne":[-14.5,3.5]},"grasland_fluss_zelt":{"garten":[14.0,-1.0],"zisterne":[-14.5,3.5]},"grasland_fluss_hofhaus":{"garten":[-13.0,8.0],"zisterne":[-11.5,12.5]},"grasland_fluss_lehmhaus_ohne":{"garten":[-13.0,8.0],"zisterne":[-14.5,3.5]},"steppe_fluss_lehmhaus_ohne":{"garten":[-16.0,5.0],"zisterne":[-19.0,3.5]}};
+const IMG={"fels":[645,621,321.8,287.7],"fels_s":[688,661,364.8,327.7],"grasland":[645,686,322.7,288.8],"grasland_s":[686,727,363.7,329.8],"oase":[644,649,321.7,289.6],"oase_s":[685,691,362.7,331.6],"steppe":[644,628,321.7,288.2],"steppe_s":[686,669,363.7,329.2],"wueste":[645,631,322.7,289.2],"wueste_s":[685,673,362.7,331.2],"steppe_lehmhaus":[644,628,321.7,288.2],"steppe_lehmhaus_s":[686,669,363.7,329.2],"grasland_muehle":[644,720,322.1,327.4],"grasland_muehle_s":[686,757,364.1,364.4],"oase_hofhaus":[645,649,322.1,293.3],"oase_hofhaus_s":[686,691,363.1,335.3],"fels_zelt":[644,619,321.7,293.1],"fels_zelt_s":[687,659,364.7,333.1],"wueste_brunnen":[644,630,321.7,289.2],"wueste_brunnen_s":[685,672,362.7,331.2],"wueste_teich":[644,630,321.7,289.2],"wueste_teich_s":[685,672,362.7,331.2],"wueste_zelt":[644,631,321.7,289.2],"wueste_zelt_s":[685,673,362.7,331.2],"steppe_acker":[644,628,321.7,288.2],"steppe_acker_s":[686,669,363.7,329.2],"steppe_brunnen":[644,628,321.7,288.2],"steppe_brunnen_s":[686,669,363.7,329.2],"steppe_muehle_ohne":[644,628,321.7,288.2],"steppe_muehle_ohne_s":[686,669,363.7,329.2],"steppe_muehle":[644,661,321.7,321.2],"steppe_muehle_s":[686,699,363.7,359.2],"steppe_teich":[644,628,321.7,288.3],"steppe_teich_s":[686,669,363.7,329.3],"steppe_wald":[644,628,321.7,288.2],"steppe_wald_s":[686,669,363.7,329.2],"steppe_zelt":[644,628,321.7,288.2],"steppe_zelt_s":[686,669,363.7,329.2],"grasland_acker":[644,684,322.1,292.3],"grasland_acker_s":[686,725,364.1,333.3],"grasland_brunnen":[644,684,321.6,293.1],"grasland_brunnen_s":[686,725,363.6,334.1],"grasland_hofhaus":[644,685,322.1,292.4],"grasland_hofhaus_s":[686,726,364.1,333.4],"grasland_lehmhaus":[644,684,322.1,292.3],"grasland_lehmhaus_s":[686,725,364.1,333.3],"grasland_muehle_ohne":[644,685,322.1,292.4],"grasland_muehle_ohne_s":[686,726,364.1,333.4],"grasland_teich":[644,685,322.1,292.3],"grasland_teich_s":[686,726,364.1,333.3],"grasland_wald":[644,684,322.1,292.3],"grasland_wald_s":[686,725,364.1,333.3],"grasland_zelt":[644,684,321.6,292.6],"grasland_zelt_s":[686,725,363.6,333.6],"grasland_hain":[644,684,322.1,292.2],"grasland_hain_s":[686,725,364.1,333.2],"grasland_fluss":[645,625,322.7,289.2],"grasland_fluss_s":[686,666,363.7,330.2],"grasland_fluss_acker":[645,622,322.2,292.6],"grasland_fluss_acker_s":[686,664,363.2,334.6],"grasland_fluss_brunnen":[645,622,322.2,292.6],"grasland_fluss_brunnen_s":[686,664,363.2,334.6],"grasland_fluss_hain":[645,622,322.2,292.6],"grasland_fluss_hain_s":[686,664,363.2,334.6],"grasland_fluss_hofhaus":[645,622,322.2,292.5],"grasland_fluss_hofhaus_s":[686,664,363.2,334.5],"grasland_fluss_lehmhaus":[645,622,322.2,292.5],"grasland_fluss_lehmhaus_s":[686,664,363.2,334.5],"grasland_fluss_lehmhaus_ohne":[645,622,322.2,292.6],"grasland_fluss_lehmhaus_ohne_s":[686,664,363.2,334.6],"grasland_fluss_muehle":[645,622,322.2,292.5],"grasland_fluss_muehle_s":[686,664,363.2,334.5],"grasland_fluss_muehle_ohne":[645,622,322.2,292.7],"grasland_fluss_muehle_ohne_s":[686,664,363.2,334.7],"grasland_fluss_teich":[645,622,322.2,292.6],"grasland_fluss_teich_s":[686,664,363.2,334.6],"grasland_fluss_wald":[645,622,322.2,292.6],"grasland_fluss_wald_s":[686,664,363.2,334.6],"grasland_fluss_zelt":[645,622,322.2,292.6],"grasland_fluss_zelt_s":[686,664,363.2,334.6],"steppe_fluss_acker":[645,622,322.2,292.6],"steppe_fluss_acker_s":[686,664,363.2,334.6],"steppe_fluss_lehmhaus":[645,622,322.2,292.6],"steppe_fluss_lehmhaus_s":[686,664,363.2,334.6],"steppe_fluss_lehmhaus_ohne":[645,622,322.2,292.6],"steppe_fluss_lehmhaus_ohne_s":[686,664,363.2,334.6],"steppe_fluss_muehle":[645,622,322.2,292.6],"steppe_fluss_muehle_s":[686,664,363.2,334.6],"steppe_fluss_wald":[645,622,322.2,292.6],"steppe_fluss_wald_s":[686,664,363.2,334.6],"wueste_fluss_brunnen":[644,623,321.2,292.9],"wueste_fluss_brunnen_s":[686,664,363.2,333.9],"wueste_fluss_teich":[644,623,321.2,292.8],"wueste_fluss_teich_s":[686,664,363.2,333.8],"wueste_fluss_zelt":[644,622,321.2,292.6],"wueste_fluss_zelt_s":[686,664,363.2,334.6],"fels_brunnen":[644,619,321.7,293.1],"fels_brunnen_s":[687,659,364.7,333.1],"fels_lehmhaus":[644,619,321.7,292.7],"fels_lehmhaus_s":[687,659,364.7,332.7],"fels_muehle_ohne":[644,619,321.7,293.3],"fels_muehle_ohne_s":[687,659,364.7,333.3],"fels_muehle":[644,656,321.7,330.3],"fels_muehle_s":[687,692,364.7,366.3],"oase_acker":[645,649,322.1,292.4],"oase_acker_s":[686,692,363.1,335.4],"oase_brunnen":[645,649,322.1,292.4],"oase_brunnen_s":[686,692,363.1,335.4],"oase_hain":[645,649,322.1,292.4],"oase_hain_s":[686,692,363.1,335.4],"oase_lehmhaus":[645,649,322.1,293.3],"oase_lehmhaus_s":[686,691,363.1,335.3],"oase_muehle_ohne":[645,649,322.1,292.4],"oase_muehle_ohne_s":[686,692,363.1,335.4],"oase_teich":[645,649,322.1,292.4],"oase_teich_s":[686,692,363.1,335.4],"oase_wald":[645,649,322.1,292.4],"oase_wald_s":[686,692,363.1,335.4],"oase_zelt":[645,649,322.1,293.7],"oase_zelt_s":[686,691,363.1,335.7],"oase_muehle":[645,649,322.1,292.4],"oase_muehle_s":[686,692,363.1,335.4],"wueste_fluss":[643,623,321.2,292.8],"wueste_fluss_s":[685,664,363.2,333.8],"steppe_fluss":[644,622,321.6,292.7],"steppe_fluss_s":[686,664,363.6,334.7],"steppe_fluss_brunnen":[645,622,322.2,292.6],"steppe_fluss_brunnen_s":[686,664,363.2,334.6],"steppe_fluss_hain":[645,622,322.2,292.6],"steppe_fluss_hain_s":[686,664,363.2,334.6],"steppe_fluss_teich":[645,622,322.2,292.5],"steppe_fluss_teich_s":[686,664,363.2,334.5],"steppe_fluss_zelt":[645,622,322.2,292.6],"steppe_fluss_zelt_s":[686,664,363.2,334.6],"steppe_fluss_muehle_ohne":[645,622,322.2,292.7],"steppe_fluss_muehle_ohne_s":[686,664,363.2,334.7]};
+const IK=(R*Math.sqrt(3))/640;
 const LVN=['zelt','lehmhaus','hofhaus'];
 const STK=['wueste','steppe','grasland'];
 function terrKey(h){return h.kind==='wueste'?STK[h.stage]:h.kind==='fluss'?STK[h.stage]+'_fluss':h.kind}
@@ -647,29 +660,27 @@ const animOn=()=>animPref!=='0'&&!matchMedia('(prefers-reduced-motion: reduce)')
 function sails(k){const a=ANIM[k],w=a[6]==='w',src=w?'wasserrad':'fluegel';return `<g transform="translate(${a[0]} ${a[1]}) matrix(${a[2]} ${a[3]} ${a[4]} ${a[5]} 0 0)"><g class="${w?'spinw':'spin'}"><image href="tiles/${src}.webp" x="-160" y="-160" width="320" height="320"/></g></g>`}
 // Erweiterung am Wohnhaus (Zisterne, Gemüsegarten) als kleines Bild vorn auf dem Feld; am Fluss rechts, sonst links
 const EXTI={zisterne:['ext_zisterne',240,161,20,.55],garten:['ext_garten',240,154,28,.5]};
-function extTag(h){const [n,w,ht,sz,cy]=EXTI[h.x],k=sz/w,x=h.kind==='fluss'?19:-21,y=11;return `<image href="tiles/${n}.webp" x="${f1(x-w*k/2)}" y="${f1(y-ht*k*cy)}" width="${f1(w*k)}" height="${f1(ht*k)}"/>`}
+function extTag(h,key){const [n,w,ht,sz,cy]=EXTI[h.x],k=sz/w,p=(EXTPOS[key]||{})[h.x]||[h.kind==='fluss'?19:-21,11],x=p[0],y=p[1];return `<image href="tiles/${n}.webp" x="${f1(x-w*k/2)}" y="${f1(y-ht*k*cy)}" width="${f1(w*k)}" height="${f1(ht*k)}"/>`}
 function imgFor(h,soft,still){
   const ts=terrKeys(h),b=h.b==='haus'?LVN[G.lv(h)-1]:h.b,s=soft?'_s':'';
   if(b){
     const anim=!still&&animOn();
     for(const t of ts){
       const k=t+'_'+b,ko=k+'_ohne'+s;
-      if(anim&&IMG[ko]&&ANIM[ko])return {full:imgTag(ko)+sails(ko)};
-      if(IMG[k+s])return {full:imgTag(k+s)};
+      if(anim&&IMG[ko]&&ANIM[ko])return {full:imgTag(ko)+sails(ko),key:t+'_'+b+'_ohne'};
+      if(IMG[k+s])return {full:imgTag(k+s),key:k};
     }
   }
   if(IMG[ts[0]+s])return {ground:imgTag(ts[0]+s)};
-  if(h.kind==='fluss'&&IMG['fluss'+s])return {ground:imgTag('fluss'+s)};
   return null;
 }
 function tileLocal(h,opt={}){
   seed=(Math.abs((h.q|0)*73856093^(h.r|0)*19349663)%2147483646)+1;
   const tk=tkOf(h),im=imgFor(h,opt.soft,opt.still);let o;
-  if(im&&im.full){o=im.full;if(h.b==='haus'&&h.x&&EXTI[h.x])o+=extTag(h)}
+  if(im&&im.full){o=im.full;if(h.b==='haus'&&h.x&&EXTI[h.x])o+=extTag(h,im.key)}
   else if(im){o=im.ground;if(h.b)o+=ART[h.b](tk,h)}
   else{o=soil(h)+baseDeco(h,tk,!!h.b);if(h.b)o+=ART[h.b](tk,h);o+=pg(HV,'url(#sunL)')}
   if(opt.plus)o+=`<circle cx="0" cy="0" r="12" fill="rgba(255,248,234,.92)" stroke="#a88a55" stroke-width="1.5"/><path d="M-6 0h12M0 -6v12" stroke="#7a6243" stroke-width="2.6" stroke-linecap="round"/>`;
-  if(opt.bar&&h.kind!=='fels'){const w=Math.max(2,Math.round(h.m/100*28));o+=`<rect x="-14" y="20" width="28" height="5" rx="2.5" fill="rgba(40,25,5,.45)"/><rect x="-14" y="20" width="${w}" height="5" rx="2.5" fill="#3d9fd8"/>`}
   return o;
 }
 // Kachel-Cache: nur geänderte Felder neu zeichnen
@@ -693,9 +704,13 @@ function badge(x,y,items){
   return `<g class="bd" pointer-events="none"><rect x="${x-w/2}" y="${y-10}" width="${w}" height="20" rx="10" fill="#fffaf0" stroke="${COL[items[0].t]}" stroke-width="1.5"/>${o}</g>`;
 }
 let tileOrder='';const tileEls=new Map();
+// Feuchte-Tropfen eigener Felder in eigener Ebene über allen Kacheln, damit Nachbarn sie nicht verdecken
+function dropSvg(h){if(!h.own||h.kind==='fels'||h.m>=100)return '';const [x,y]=px(h),id='dc'+h.q+'_'+h.r,f=Math.max(.08,h.m/100),D='M0 -6.5C2.6 -3.2 4.6 -.6 4.6 1.9A4.6 4.6 0 0 1 -4.6 1.9C-4.6 -.6 -2.6 -3.2 0 -6.5Z',top=6.5-f*13;
+  return `<g transform="translate(${f1(x-30)} ${f1(y+12)})"><clipPath id="${id}"><rect x="-6" y="${f1(top)}" width="12" height="14"/></clipPath><path d="${D}" fill="rgba(40,25,5,.5)" stroke="#fff6e0" stroke-width="1.3"/><path d="${D}" fill="${h.m<50?'#8cc4ea':'#3d9fd8'}" clip-path="url(#${id})"/></g>`}
 function drawTiles(hs){
+  $('drops').innerHTML=hs.map(dropSvg).join('');
   const order=hs.map(h=>G.key(h.q,h.r)).join(';');
-  if(order!==tileOrder){tiles.innerHTML=hs.map(tileSvg).join('');tileOrder=order;tileEls.clear();for(const el of tiles.children)tileEls.set(el.dataset.k,el);return}
+  if(order!==tileOrder){$('hits').innerHTML=hs.map(h=>{const [x,y]=px(h);return `<polygon data-k="${G.key(h.q,h.r)}" points="${poly(x,y,R)}"/>`}).join('');tiles.innerHTML=hs.map(tileSvg).join('');tileOrder=order;tileEls.clear();for(const el of tiles.children)tileEls.set(el.dataset.k,el);return}
   for(const h of hs){const k=G.key(h.q,h.r),c=tileCache.get(k);if(c&&c.sg===sig(h))continue;
     const tmp=document.createElementNS('http://www.w3.org/2000/svg','g');tmp.innerHTML=tileSvg(h);const n=tmp.firstElementChild,old=tileEls.get(k);if(old){old.replaceWith(n);tileEls.set(k,n)}}
 }
@@ -709,11 +724,11 @@ function draw(){
     const list=bk?G.outgoing(s,h,bk,xx):h.own?G.incoming(s,h):[];
     for(const e of list){
       const [nx,ny]=px(e.n);const col=COL[e.items[e.items.length-1].t];
-      o+=`<polygon class="aff" points="${poly(nx,ny,R-4)}" fill="${col}" fill-opacity=".12" stroke="${col}" pointer-events="none"/>`;
+      o+=`<polygon points="${poly(nx,ny,R-9)}" fill="${col}" fill-opacity=".13" filter="url(#affg)" pointer-events="none"/><polygon class="aff" points="${poly(nx,ny,R-3)}" fill="none" stroke="${col}" pointer-events="none"/>`;
       // Plakette knapp hinter der gemeinsamen Kante im Nachbarfeld
       bd+=badge(x+(nx-x)*.68,y+(ny-y)*.68,e.items);
     }
-    o+=`<polygon class="sel" points="${poly(x,y,R-2)}" pointer-events="none"/>`;
+    o+=`<polygon class="selg" points="${poly(x,y,R-3)}" pointer-events="none"/><polygon class="sel" points="${poly(x,y,R-3)}" pointer-events="none"/>`;
   }
   fx.innerHTML=o+bd;
   applyView();
@@ -975,7 +990,7 @@ function up(e){
   if(single&&moved<10&&e.type==='pointerup'){const g=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-k]');if(g&&g.dataset.k!==s.sel){s.sel=g.dataset.k;preview=null;render();ensureVisible(s.hx[s.sel])}}
 }
 svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
-function zoomAt(k,cx,cy){k=Math.max(.4,Math.min(3,k));view.x=cx-(cx-view.x)*k/view.k;view.y=cy-(cy-view.y)*k/view.k;view.k=k;applyView()}
+function zoomAt(k,cx,cy){k=Math.max(.4,Math.min(5,k));view.x=cx-(cx-view.x)*k/view.k;view.y=cy-(cy-view.y)*k/view.k;view.k=k;applyView()}
 svg.addEventListener('wheel',e=>{e.preventDefault();const r=svg.getBoundingClientRect();zoomAt(view.k*(e.deltaY<0?1.12:1/1.12),e.clientX-r.left,e.clientY-r.top)},{passive:false});
 const zc=f=>{const r=svg.getBoundingClientRect();zoomAt(view.k*f,r.width/2,r.height/2)};
 $('zin').addEventListener('click',()=>zc(1.25));$('zout').addEventListener('click',()=>zc(.8));$('zhome').addEventListener('click',()=>panTo(s.hx[s.sel]||{q:0,r:0},true));
@@ -990,6 +1005,13 @@ function start(d){
 window.claude?.hot?.snapshot(()=>({state:s}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
+
+// Aktionsleiste ein-/ausklappen, Zustand merken
+{const pn=document.getElementById('panel'),gr=document.getElementById('grip');let mn='0';try{mn=localStorage.getItem('gruenland-panel')||'0'}catch(e){}
+ const set=v=>{pn.classList.toggle('min',v==='1');gr.setAttribute('aria-expanded',v==='1'?'false':'true')};set(mn);
+ gr.addEventListener('click',()=>{mn=mn==='1'?'0':'1';try{localStorage.setItem('gruenland-panel',mn)}catch(e){}set(mn)})}
+// Offline: Service Worker registrieren
+if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
