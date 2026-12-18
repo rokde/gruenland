@@ -35,7 +35,7 @@ def build(entries):
             im.save(os.path.join(TILES, name + suf + '.webp'), 'WEBP', quality=78, method=6)
             meta[name + suf] = [im.width, im.height, round(v['ax'] - bb[0], 1), round(v['ay'] - bb[1], 1)]
             meta['_geo_' + name + suf] = dict(W=v['W'], sy=v['sy'], bbx=bb[0], bby=bb[1], src=e['src'])
-            if not suf and re.search(r'_(zelt|lehmhaus|hofhaus)', name): meta['_ext_' + name] = extpos.find(os.path.join(work, name + '.png'), v, TW)
+            if not suf and re.search(r'_(zelt|lehmhaus|hofhaus)', name) and '_fluss' not in name: meta['_ext_' + name] = extpos.find(os.path.join(work, name + '.png'), v, TW)
         print(name, 'W=%.0f sy=%.3f' % (v['W'], v['sy']))
     json.dump(meta, open(meta_path, 'w'))
     write_game(meta)

@@ -60,6 +60,7 @@ header{background:var(--top);color:var(--topink);padding:calc(env(safe-area-inse
 #svg{width:100%;height:100%;display:block}
 #toast{position:absolute;left:50%;top:10px;transform:translate(-50%,-8px);background:var(--card);border:1px solid var(--line);box-shadow:0 6px 18px rgba(60,40,10,.18);border-radius:14px;padding:6px 14px;font-size:14px;font-weight:700;max-width:88%;text-align:center;pointer-events:none;opacity:0;transition:.25s}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+#inst{position:absolute;left:10px;right:10px;top:10px;display:none;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 8px 8px 12px;box-shadow:0 4px 14px rgba(60,40,10,.18);font-size:13px;line-height:1.3;z-index:3}#inst.on{display:flex}#inst span{flex:1}
 #zoom{position:absolute;right:8px;bottom:22px;display:flex;flex-direction:column;gap:6px}
 #zoom button{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:18px;font-weight:800;box-shadow:0 3px 10px rgba(60,40,10,.15)}
 .spin{animation:spin 7s linear infinite}.spinw{animation:spinw 9s linear infinite}@keyframes spinw{to{transform:rotate(360deg)}}
@@ -109,6 +110,7 @@ header{background:var(--top);color:var(--topink);padding:calc(env(safe-area-inse
     <g id="cam"><g id="tiles"></g><g id="drops" pointer-events="none"></g><g id="fx"></g><g id="fl"></g><g id="hits"></g></g>
   </svg>
   <div id="toast" role="status"></div>
+  <div id="inst" role="region" aria-label="App installieren"></div>
   <div id="zoom"><button id="zin" aria-label="Hineinzoomen">+</button><button id="zout" aria-label="Herauszoomen">−</button><button id="zhome" aria-label="Auf Auswahl zentrieren">◎</button></div>
 </main>
 
@@ -324,6 +326,7 @@ var G = (function(){
   function canExtend(s,h,xk){
     if(!h.own||h.b!=='haus')return 'Nur für Häuser';
     if(h.x)return 'Schon ausgebaut';
+    if(h.kind==='fluss')return 'Nicht am Fluss';
     if(s.ap<1)return 'Keine Aktion übrig';
     if(!afford(s,EXT[xk].c))return 'Zu wenig Rohstoffe';
     return '';
@@ -484,7 +487,7 @@ const GLYPH={
 };
 const f1=n=>+n.toFixed(1);
 // Gemalte Kacheln (Bilddateien): jede im Spiel erreichbare Kombination hat ein eigenes Bild
-const EXTPOS={"wueste_zelt":{"garten":[-2.5,14.0],"zisterne":[-5.5,15.5]},"steppe_lehmhaus":{"garten":[-8.5,11.0],"zisterne":[-8.5,14.0]},"steppe_zelt":{"garten":[0.5,14.0],"zisterne":[-5.5,15.5]},"grasland_hofhaus":{"garten":[-5.5,12.5],"zisterne":[-5.5,15.5]},"grasland_lehmhaus":{"garten":[-2.5,14.0],"zisterne":[-5.5,15.5]},"grasland_zelt":{"garten":[-2.5,14.0],"zisterne":[-5.5,15.5]},"oase_hofhaus":{"garten":[-2.5,14.0],"zisterne":[-5.5,15.5]},"oase_lehmhaus":{"garten":[-2.5,14.0],"zisterne":[0.5,11.0]},"oase_zelt":{"garten":[-2.5,14.0],"zisterne":[-1.0,17.0]},"fels_lehmhaus":{"garten":[-5.5,12.5],"zisterne":[-8.5,14.0]},"fels_zelt":{"garten":[-5.5,12.5],"zisterne":[-8.5,14.0]},"wueste_fluss_zelt":{"garten":[-13.0,8.0],"zisterne":[-11.5,12.5]},"steppe_fluss_lehmhaus":{"garten":[-10.0,6.5],"zisterne":[-14.5,3.5]},"steppe_fluss_zelt":{"garten":[14.0,-1.0],"zisterne":[-11.5,12.5]},"grasland_fluss_lehmhaus":{"garten":[-10.0,6.5],"zisterne":[-14.5,3.5]},"grasland_fluss_zelt":{"garten":[14.0,-1.0],"zisterne":[-14.5,3.5]},"grasland_fluss_hofhaus":{"garten":[-13.0,8.0],"zisterne":[-11.5,12.5]},"grasland_fluss_lehmhaus_ohne":{"garten":[-13.0,8.0],"zisterne":[-14.5,3.5]},"steppe_fluss_lehmhaus_ohne":{"garten":[-16.0,5.0],"zisterne":[-19.0,3.5]}};
+const EXTPOS={"wueste_zelt":{"garten":[-2.5,14.0],"zisterne":[-5.5,15.5]},"steppe_lehmhaus":{"garten":[-8.5,11.0],"zisterne":[-8.5,14.0]},"steppe_zelt":{"garten":[0.5,14.0],"zisterne":[-5.5,15.5]},"grasland_hofhaus":{"garten":[-5.5,12.5],"zisterne":[-5.5,15.5]},"grasland_lehmhaus":{"garten":[-2.5,14.0],"zisterne":[-5.5,15.5]},"grasland_zelt":{"garten":[-2.5,14.0],"zisterne":[-5.5,15.5]},"oase_hofhaus":{"garten":[-2.5,14.0],"zisterne":[-5.5,15.5]},"oase_lehmhaus":{"garten":[-2.5,14.0],"zisterne":[0.5,11.0]},"oase_zelt":{"garten":[-2.5,14.0],"zisterne":[-1.0,17.0]},"fels_lehmhaus":{"garten":[-5.5,12.5],"zisterne":[-8.5,14.0]},"fels_zelt":{"garten":[-5.5,12.5],"zisterne":[-8.5,14.0]}};
 const IMG={"fels":[645,621,321.8,287.7],"fels_s":[688,661,364.8,327.7],"grasland":[645,686,322.7,288.8],"grasland_s":[686,727,363.7,329.8],"oase":[644,649,321.7,289.6],"oase_s":[685,691,362.7,331.6],"steppe":[644,628,321.7,288.2],"steppe_s":[686,669,363.7,329.2],"wueste":[645,631,322.7,289.2],"wueste_s":[685,673,362.7,331.2],"steppe_lehmhaus":[644,628,321.7,288.2],"steppe_lehmhaus_s":[686,669,363.7,329.2],"grasland_muehle":[644,720,322.1,327.4],"grasland_muehle_s":[686,757,364.1,364.4],"oase_hofhaus":[645,649,322.1,293.3],"oase_hofhaus_s":[686,691,363.1,335.3],"fels_zelt":[644,619,321.7,293.1],"fels_zelt_s":[687,659,364.7,333.1],"wueste_brunnen":[644,630,321.7,289.2],"wueste_brunnen_s":[685,672,362.7,331.2],"wueste_teich":[644,630,321.7,289.2],"wueste_teich_s":[685,672,362.7,331.2],"wueste_zelt":[644,631,321.7,289.2],"wueste_zelt_s":[685,673,362.7,331.2],"steppe_acker":[644,628,321.7,288.2],"steppe_acker_s":[686,669,363.7,329.2],"steppe_brunnen":[644,628,321.7,288.2],"steppe_brunnen_s":[686,669,363.7,329.2],"steppe_muehle_ohne":[644,628,321.7,288.2],"steppe_muehle_ohne_s":[686,669,363.7,329.2],"steppe_muehle":[644,661,321.7,321.2],"steppe_muehle_s":[686,699,363.7,359.2],"steppe_teich":[644,628,321.7,288.3],"steppe_teich_s":[686,669,363.7,329.3],"steppe_wald":[644,628,321.7,288.2],"steppe_wald_s":[686,669,363.7,329.2],"steppe_zelt":[644,628,321.7,288.2],"steppe_zelt_s":[686,669,363.7,329.2],"grasland_acker":[644,684,322.1,292.3],"grasland_acker_s":[686,725,364.1,333.3],"grasland_brunnen":[644,684,321.6,293.1],"grasland_brunnen_s":[686,725,363.6,334.1],"grasland_hofhaus":[644,685,322.1,292.4],"grasland_hofhaus_s":[686,726,364.1,333.4],"grasland_lehmhaus":[644,684,322.1,292.3],"grasland_lehmhaus_s":[686,725,364.1,333.3],"grasland_muehle_ohne":[644,685,322.1,292.4],"grasland_muehle_ohne_s":[686,726,364.1,333.4],"grasland_teich":[644,685,322.1,292.3],"grasland_teich_s":[686,726,364.1,333.3],"grasland_wald":[644,684,322.1,292.3],"grasland_wald_s":[686,725,364.1,333.3],"grasland_zelt":[644,684,321.6,292.6],"grasland_zelt_s":[686,725,363.6,333.6],"grasland_hain":[644,684,322.1,292.2],"grasland_hain_s":[686,725,364.1,333.2],"grasland_fluss":[645,625,322.7,289.2],"grasland_fluss_s":[686,666,363.7,330.2],"grasland_fluss_acker":[645,622,322.2,292.6],"grasland_fluss_acker_s":[686,664,363.2,334.6],"grasland_fluss_brunnen":[645,622,322.2,292.6],"grasland_fluss_brunnen_s":[686,664,363.2,334.6],"grasland_fluss_hain":[645,622,322.2,292.6],"grasland_fluss_hain_s":[686,664,363.2,334.6],"grasland_fluss_hofhaus":[645,622,322.2,292.5],"grasland_fluss_hofhaus_s":[686,664,363.2,334.5],"grasland_fluss_lehmhaus":[645,622,322.2,292.5],"grasland_fluss_lehmhaus_s":[686,664,363.2,334.5],"grasland_fluss_lehmhaus_ohne":[645,622,322.2,292.6],"grasland_fluss_lehmhaus_ohne_s":[686,664,363.2,334.6],"grasland_fluss_muehle":[645,622,322.2,292.5],"grasland_fluss_muehle_s":[686,664,363.2,334.5],"grasland_fluss_muehle_ohne":[645,622,322.2,292.7],"grasland_fluss_muehle_ohne_s":[686,664,363.2,334.7],"grasland_fluss_teich":[645,622,322.2,292.6],"grasland_fluss_teich_s":[686,664,363.2,334.6],"grasland_fluss_wald":[645,622,322.2,292.6],"grasland_fluss_wald_s":[686,664,363.2,334.6],"grasland_fluss_zelt":[645,622,322.2,292.6],"grasland_fluss_zelt_s":[686,664,363.2,334.6],"steppe_fluss_acker":[645,622,322.2,292.6],"steppe_fluss_acker_s":[686,664,363.2,334.6],"steppe_fluss_lehmhaus":[645,622,322.2,292.6],"steppe_fluss_lehmhaus_s":[686,664,363.2,334.6],"steppe_fluss_lehmhaus_ohne":[645,622,322.2,292.6],"steppe_fluss_lehmhaus_ohne_s":[686,664,363.2,334.6],"steppe_fluss_muehle":[645,622,322.2,292.6],"steppe_fluss_muehle_s":[686,664,363.2,334.6],"steppe_fluss_wald":[645,622,322.2,292.6],"steppe_fluss_wald_s":[686,664,363.2,334.6],"wueste_fluss_brunnen":[644,623,321.2,292.9],"wueste_fluss_brunnen_s":[686,664,363.2,333.9],"wueste_fluss_teich":[644,623,321.2,292.8],"wueste_fluss_teich_s":[686,664,363.2,333.8],"wueste_fluss_zelt":[644,622,321.2,292.6],"wueste_fluss_zelt_s":[686,664,363.2,334.6],"fels_brunnen":[644,619,321.7,293.1],"fels_brunnen_s":[687,659,364.7,333.1],"fels_lehmhaus":[644,619,321.7,292.7],"fels_lehmhaus_s":[687,659,364.7,332.7],"fels_muehle_ohne":[644,619,321.7,293.3],"fels_muehle_ohne_s":[687,659,364.7,333.3],"fels_muehle":[644,656,321.7,330.3],"fels_muehle_s":[687,692,364.7,366.3],"oase_acker":[645,649,322.1,292.4],"oase_acker_s":[686,692,363.1,335.4],"oase_brunnen":[645,649,322.1,292.4],"oase_brunnen_s":[686,692,363.1,335.4],"oase_hain":[645,649,322.1,292.4],"oase_hain_s":[686,692,363.1,335.4],"oase_lehmhaus":[645,649,322.1,293.3],"oase_lehmhaus_s":[686,691,363.1,335.3],"oase_muehle_ohne":[645,649,322.1,292.4],"oase_muehle_ohne_s":[686,692,363.1,335.4],"oase_teich":[645,649,322.1,292.4],"oase_teich_s":[686,692,363.1,335.4],"oase_wald":[645,649,322.1,292.4],"oase_wald_s":[686,692,363.1,335.4],"oase_zelt":[645,649,322.1,293.7],"oase_zelt_s":[686,691,363.1,335.7],"oase_muehle":[645,649,322.1,292.4],"oase_muehle_s":[686,692,363.1,335.4],"wueste_fluss":[643,623,321.2,292.8],"wueste_fluss_s":[685,664,363.2,333.8],"steppe_fluss":[644,622,321.6,292.7],"steppe_fluss_s":[686,664,363.6,334.7],"steppe_fluss_brunnen":[645,622,322.2,292.6],"steppe_fluss_brunnen_s":[686,664,363.2,334.6],"steppe_fluss_hain":[645,622,322.2,292.6],"steppe_fluss_hain_s":[686,664,363.2,334.6],"steppe_fluss_teich":[645,622,322.2,292.5],"steppe_fluss_teich_s":[686,664,363.2,334.5],"steppe_fluss_zelt":[645,622,322.2,292.6],"steppe_fluss_zelt_s":[686,664,363.2,334.6],"steppe_fluss_muehle_ohne":[645,622,322.2,292.7],"steppe_fluss_muehle_ohne_s":[686,664,363.2,334.7]};
 const IK=(R*Math.sqrt(3))/640;
 const LVN=['zelt','lehmhaus','hofhaus'];
@@ -498,9 +501,9 @@ const ANIM={"steppe_muehle_ohne":[-5.24,-23.84,0.1012,0.0423,-0.0197,0.1282,"s"]
 let animPref='1';try{animPref=localStorage.getItem('gruenland-anim')||'1'}catch(e){}
 const animOn=()=>animPref!=='0'&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
 function sails(k){const a=ANIM[k],w=a[6]==='w',src=w?'wasserrad':'fluegel';return `<g transform="translate(${a[0]} ${a[1]}) matrix(${a[2]} ${a[3]} ${a[4]} ${a[5]} 0 0)"><g class="${w?'spinw':'spin'}"><image href="tiles/${src}.webp" x="-160" y="-160" width="320" height="320"/></g></g>`}
-// Erweiterung am Wohnhaus (Zisterne, Gemüsegarten) als kleines Bild vorn auf dem Feld; am Fluss rechts, sonst links
+// Erweiterung am Wohnhaus (Zisterne, Gemüsegarten) als kleines Bild auf freier Stelle; am Fluss gibt es keine Erweiterungen
 const EXTI={zisterne:['ext_zisterne',240,161,20,.55],garten:['ext_garten',240,154,28,.5]};
-function extTag(h,key){const [n,w,ht,sz,cy]=EXTI[h.x],k=sz/w,p=(EXTPOS[key]||{})[h.x]||[h.kind==='fluss'?19:-21,11],x=p[0],y=p[1];return `<image href="tiles/${n}.webp" x="${f1(x-w*k/2)}" y="${f1(y-ht*k*cy)}" width="${f1(w*k)}" height="${f1(ht*k)}"/>`}
+function extTag(h,key){const [n,w,ht,sz,cy]=EXTI[h.x],k=sz/w,p=(EXTPOS[key]||{})[h.x]||[-21,11],x=p[0],y=p[1];return `<image href="tiles/${n}.webp" x="${f1(x-w*k/2)}" y="${f1(y-ht*k*cy)}" width="${f1(w*k)}" height="${f1(ht*k)}"/>`}
 function imgFor(h,soft,still,loose){
   // Karte: nur das exakte Bild. Vorschauen (Bauplan, Aktionen) dürfen auf eine andere Stufe ausweichen.
   const ts=loose?[...new Set([...terrKeys(h),'steppe','grasland','wueste'])]:[terrKey(h)],b=h.b==='haus'?LVN[G.lv(h)-1]:h.b,s=soft?'_s':'';
@@ -663,7 +666,7 @@ function panel(){
       }
     } else {
       if(h.b==='haus'&&G.lv(h)<3){const n=G.lv(h)+1,L=G.LV[n],why=G.canUpgrade(s,h),hard=why&&why!=='Zu wenig Rohstoffe'&&why!=='Keine Aktion übrig';acts+=act('up','lv'+n,L.n,hard?why.replace('Braucht ',''):costRI(L.c),on('up')+(why?'lock':''))}
-      if(h.b==='haus'&&!h.x)for(const k in G.EXT){const e=G.EXT[k],why=G.canExtend(s,h,k);acts+=act('x:'+k,'x_'+k,e.n,costRI(e.c),on('x:'+k)+(why?'lock':''))}
+      if(h.b==='haus'&&!h.x&&h.kind!=='fluss')for(const k in G.EXT){const e=G.EXT[k],why=G.canExtend(s,h,k);acts+=act('x:'+k,'x_'+k,e.n,costRI(e.c),on('x:'+k)+(why?'lock':''))}
       acts+=act('clear','clear','Abreißen',RI('a',1),on('clear')+(s.ap<1?'lock':''));
     }
   }
@@ -735,6 +738,8 @@ function closeSheet(){$('sheet').classList.remove('on');if(pending){play(pending
 $('sheet').addEventListener('click',e=>{
   const x=e.target.closest('[data-x]')?.dataset.x;
   if(x==='close')closeSheet();
+  if(x==='install'){doInstall();return}
+  if(x==='inst-off'){try{localStorage.setItem('gruenland-inst','0')}catch(e){}$('inst').classList.remove('on');return}
   if(x==='anim'){animPref=animPref==='0'?'1':'0';try{localStorage.setItem('gruenland-anim',animPref)}catch(e){}menu();draw();return}
   if(x&&x.startsWith('tab:')){menuTab=x.slice(4);menu();return}
   if(x==='new')sheet(`<button class="x" data-x="close" aria-label="Schließen">✕</button><h3>Neues Spiel?</h3><p class="note">Dein aktuelles Land geht verloren.</p><div class="row"><button class="btn warn" data-x="new2">Ja, neu beginnen</button><button class="btn" data-x="close">Abbrechen</button></div>`);
@@ -784,11 +789,11 @@ function bauplan(){
     o+=`</div></div>`+(i<TIERS.length-1?'<div class="arrow" aria-hidden="true">↓</div>':'');
   });
   o+=`<h4>Siedlungsstufen</h4><p class="note">Ein Zelt wächst mit dem Land: erst zum Lehmhaus, dann zum Hofhaus.</p><div class="cards">${[1,2,3].map(n=>{const L=G.LV[n];return card(mini({kind:n===3?'oase':'wueste',stage:n===1?0:n===2?1:1,b:'haus',lv:n},'c'),`${n}. ${L.n}`,`<span>${L.c?costRI(L.c):costRI(G.B.haus.c)}</span><span>${RI('p',L.pop)} ${RI('a','+'+L.ap)} ${RI('f','−'+L.eat,true)}</span>`,`<p>${n===1?'Geht überall, auch auf Wüste und Fels.':n===2?'Ausbau des Zelts. Braucht Steppe oder Oase, geht auch auf Fels als Steinhaus.':'Ausbau des Lehmhauses mit Innenhof. Braucht Grasland oder Oase.'}</p><div class="vars">${[['wueste',0,'Wüste'],['wueste',1,'Steppe'],['wueste',2,'Grasland'],['oase',1,'Oase'],['fels',0,'Fels']].filter(([k,st])=>n===1||(n===2?(k!=='wueste'||st>=1):(k==='oase'||st>=2))).map(([kind,st,nm])=>`<figure>${mini({kind,stage:st,b:'haus',lv:n},'v')}<figcaption>${nm}</figcaption></figure>`).join('')}</div>`)}).join('')}</div>`;
-  o+=`<h4>Wohnhaus-Erweiterung</h4><p class="note">Eine Erweiterung pro Wohnhaus, zusätzlich zur Stufe.</p><div class="cards">${Object.keys(G.EXT).map(k=>{const e=G.EXT[k];return card(mini({kind:'wueste',stage:1,b:'haus',lv:2,x:k},'c'),e.n,`<span>${costRI(e.c)}</span>`,`<p>${e.d}.</p><div class="vars">${[['wueste',1,'Steppe'],['oase',1,'Oase'],['fels',0,'Fels'],['fluss',1,'Fluss']].map(([kind,st,n])=>`<figure>${mini({kind,stage:st,b:'haus',lv:2,x:k},'v')}<figcaption>${n}</figcaption></figure>`).join('')}</div>`)}).join('')}</div>`;
+  o+=`<h4>Wohnhaus-Erweiterung</h4><p class="note">Eine Erweiterung pro Wohnhaus, zusätzlich zur Stufe. Nicht am Fluss.</p><div class="cards">${Object.keys(G.EXT).map(k=>{const e=G.EXT[k];return card(mini({kind:'wueste',stage:1,b:'haus',lv:2,x:k},'c'),e.n,`<span>${costRI(e.c)}</span>`,`<p>${e.d}.</p><div class="vars">${[['wueste',1,'Steppe'],['oase',1,'Oase'],['fels',0,'Fels']].map(([kind,st,n])=>`<figure>${mini({kind,stage:st,b:'haus',lv:2,x:k},'v')}<figcaption>${n}</figcaption></figure>`).join('')}</div>`)}).join('')}</div>`;
   o+=`<h4>Symbole</h4><p class="note">${['w','f','h','p','a','m'].map(k=>`${ICO(k)} ${NAME[k]}`).join(' · ')}</p>`;
   return o;
 }
-function regeln(){return `<ul><li>Wüste wird durch Wässern feucht. Ab 50 % Feuchte wächst sie: erst Steppe, dann Grasland.</li><li>Pro Feld genau ein Bauwerk. Jede Aktion zeigt erst eine Vorschau mit Kosten und Wirkung. Bestätigen mit dem grünen Knopf oder durch nochmaliges Tippen auf die Kachel.</li><li>Die Vorschau zeigt mit kleinen Plaketten, auf welche Nachbarn ein Bauwerk wirkt. Auf einem leeren Feld zeigen sie, was die Nachbarn hineinstrahlen.</li><li>Häuser bringen Bewohner und Extra-Aktionen, solange Nahrung da ist. Jedes Haus lässt sich einmal ausbauen.</li><li>Übrige Aktionen nutzen deine Leute am Tagesende automatisch zum Sammeln, auf den ergiebigsten Feldern zuerst.</li><li>Sammeln geht auf eigenem Land und angrenzendem Wildland, je Feld einmal pro Tag. Was du findest, hängt vom Gelände ab.</li><li>Land kostet je nach Qualität: Wüste und Fels sind günstig, Oase und Fluss teurer.</li><li>Frühling: doppeltes Wachstum. Sommer: starke Verdunstung. Herbst: Erntebonus. Winter: Felder bleiben feucht.</li></ul><h4>Einstellungen</h4><div class="row"><button class="btn" data-x="anim">Animationen: ${animPref==='0'?'aus':'an'}</button></div><p class="note">Ist auf dem Gerät „Bewegung reduzieren“ eingeschaltet, bleiben Animationen immer aus.</p><div class="row"><button class="btn warn" data-x="new">Neues Spiel</button></div>`}
+function regeln(){return `<ul><li>Wüste wird durch Wässern feucht. Ab 50 % Feuchte wächst sie: erst Steppe, dann Grasland.</li><li>Pro Feld genau ein Bauwerk. Jede Aktion zeigt erst eine Vorschau mit Kosten und Wirkung. Bestätigen mit dem grünen Knopf oder durch nochmaliges Tippen auf die Kachel.</li><li>Die Vorschau zeigt mit kleinen Plaketten, auf welche Nachbarn ein Bauwerk wirkt. Auf einem leeren Feld zeigen sie, was die Nachbarn hineinstrahlen.</li><li>Häuser bringen Bewohner und Extra-Aktionen, solange Nahrung da ist. Jedes Haus lässt sich einmal ausbauen.</li><li>Übrige Aktionen nutzen deine Leute am Tagesende automatisch zum Sammeln, auf den ergiebigsten Feldern zuerst.</li><li>Sammeln geht auf eigenem Land und angrenzendem Wildland, je Feld einmal pro Tag. Was du findest, hängt vom Gelände ab.</li><li>Land kostet je nach Qualität: Wüste und Fels sind günstig, Oase und Fluss teurer.</li><li>Frühling: doppeltes Wachstum. Sommer: starke Verdunstung. Herbst: Erntebonus. Winter: Felder bleiben feucht.</li></ul><h4>Einstellungen</h4><div class="row"><button class="btn" data-x="anim">Animationen: ${animPref==='0'?'aus':'an'}</button></div><p class="note">Ist auf dem Gerät „Bewegung reduzieren“ eingeschaltet, bleiben Animationen immer aus.</p>${installRow()}<div class="row"><button class="btn warn" data-x="new">Neues Spiel</button></div>`}
 // Tagebuch-Eintrag mit Bild: Entdeckung, Meilenstein oder Start
 function logItem(l){
   const m=l.match(/^Tag (\d+): (.*)$/),txt=(m?m[2]:l).replace(/[<&]/g,''),day=m?m[1]:'';
@@ -841,6 +846,26 @@ function start(d){
   render();panTo(s.hx[s.sel]||{q:0,r:0});
   if(s.day===1&&s.ap===3)toast('Tippe dein Wüstenfeld an und wässere es.');
 }
+// ===== Als App installieren =====
+let installEvt=null;
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const IOS_TXT='Tippe in Safari auf <b>Teilen</b> und dann auf <b>„Zum Home-Bildschirm“</b>.';
+function installRow(){
+  if(standalone())return '<h4>App</h4><p class="note">Grünland läuft als App und funktioniert auch offline.</p>';
+  if(installEvt)return '<h4>App</h4><div class="row"><button class="btn" data-x="install">App installieren</button></div><p class="note">Danach startet Grünland vom Startbildschirm und läuft auch offline.</p>';
+  if(isIOS)return `<h4>App</h4><p class="note">${IOS_TXT} Danach läuft Grünland auch offline.</p>`;
+  return '';
+}
+async function doInstall(){if(!installEvt)return;installEvt.prompt();const r=await installEvt.userChoice;installEvt=null;$('inst').classList.remove('on');if(r.outcome==='accepted')toast('Grünland wird installiert');if($('sheet').classList.contains('on'))menu()}
+function instBanner(){let off='';try{off=localStorage.getItem('gruenland-inst')||''}catch(e){}
+  if(standalone()||off==='0'||!(installEvt||isIOS))return;
+  $('inst').innerHTML=`<span>${installEvt?'Grünland als App installieren – spielbar auch offline.':'<b>Als App installieren:</b> '+IOS_TXT}</span>${installEvt?'<button class="go" data-x="install">Installieren</button>':''}<button class="cx" data-x="inst-off" aria-label="Hinweis schließen">✕</button>`;
+  $('inst').classList.add('on')}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;instBanner()});
+addEventListener('appinstalled',()=>{installEvt=null;$('inst').classList.remove('on')});
+$('inst').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;if(b.dataset.x==='install')doInstall();else{try{localStorage.setItem('gruenland-inst','0')}catch(e){}$('inst').classList.remove('on')}});
+setTimeout(instBanner,1500);
 window.claude?.hot?.snapshot(()=>({state:s}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
