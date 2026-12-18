@@ -60,6 +60,7 @@ header{background:var(--top);color:var(--topink);padding:calc(env(safe-area-inse
 #svg{width:100%;height:100%;display:block}
 #toast{position:absolute;left:50%;top:10px;transform:translate(-50%,-8px);background:var(--card);border:1px solid var(--line);box-shadow:0 6px 18px rgba(60,40,10,.18);border-radius:14px;padding:6px 14px;font-size:14px;font-weight:700;max-width:88%;text-align:center;pointer-events:none;opacity:0;transition:.25s}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+#upd{position:absolute;left:10px;right:10px;top:10px;display:none;align-items:center;gap:8px;background:var(--card);border:2px solid var(--acc);border-radius:14px;padding:8px 8px 8px 12px;box-shadow:0 4px 14px rgba(60,40,10,.18);font-size:13px;line-height:1.3;z-index:4}#upd.on{display:flex}#upd span{flex:1}
 #inst{position:absolute;left:10px;right:10px;top:10px;display:none;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 8px 8px 12px;box-shadow:0 4px 14px rgba(60,40,10,.18);font-size:13px;line-height:1.3;z-index:3}#inst.on{display:flex}#inst span{flex:1}
 #zoom{position:absolute;right:8px;bottom:22px;display:flex;flex-direction:column;gap:6px}
 #zoom button{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:18px;font-weight:800;box-shadow:0 3px 10px rgba(60,40,10,.15)}
@@ -134,6 +135,7 @@ header{background:var(--top);color:var(--topink);padding:calc(env(safe-area-inse
   <div id="sky" aria-hidden="true"></div>
   <div id="toast" role="status"></div>
   <div id="inst" role="region" aria-label="App installieren"></div>
+  <div id="upd" role="status"></div>
   <div id="zoom"><button id="zin" aria-label="Hineinzoomen">+</button><button id="zout" aria-label="Herauszoomen">−</button><button id="zhome" aria-label="Auf Auswahl zentrieren">◎</button></div>
 </main>
 
@@ -264,6 +266,21 @@ var G = (function(){
     muehle:{n:'Windmühle',c:{h:6},st:1,pop:6,d:'Äcker daneben +1 Nahrung'}
   };
   // Hausausbau: genau einer pro Haus
+  // Ausbau von Acker, Wald und Obsthain: Stufe 2 und 3, je Stufe mehr Ertrag. Sichtbar als goldene Punkte auf dem Feld.
+  var FU={
+    acker:{2:{n:'Bewässerter Acker',c:{h:2,w:3},y:{f:1}},3:{n:'Ertragreicher Acker',c:{h:4,w:4,f:2},y:{f:1}}},
+    wald:{2:{n:'Gepflegter Forst',c:{w:3,f:2},y:{h:1}},3:{n:'Forst mit Holzfällerhütte',c:{h:2,w:4,f:3},y:{h:1}}},
+    hain:{2:{n:'Gepflegter Obsthain',c:{h:2,w:3},y:{f:1}},3:{n:'Obsthain mit Bienen',c:{h:3,w:4,f:2},y:{f:1,h:1}}}
+  };
+  function ul(h){return h.ul||1}
+  function canFieldUp(s,h){
+    if(!h.own||!FU[h.b])return 'Nur für Acker, Wald und Obsthain';
+    var n=ul(h)+1;if(n>3)return 'Höchste Stufe erreicht';
+    if(n===3&&!(h.kind==='oase'||h.stage>=2))return 'Braucht Grasland oder Oase';
+    if(s.ap<1)return 'Keine Aktion übrig';
+    if(!afford(s,FU[h.b][n].c))return 'Zu wenig Rohstoffe';
+    return '';
+  }
   var EXT={
     zisterne:{n:'Zisterne',c:{h:3,w:2},d:'+1 Wasser, Nachbarn +6 % Feuchte'},
     garten:{n:'Gemüsegarten',c:{h:2,w:2},d:'+2 Nahrung'}
@@ -273,7 +290,7 @@ var G = (function(){
   // Siedlungsstufen: Zelt → Lehmhaus → Hofhaus
   var LV={1:{n:'Beduinenzelt',pop:2,eat:1,ap:1},2:{n:'Lehmhaus',pop:3,eat:2,ap:2,c:{h:3,w:4},need:'Steppe oder Oase'},3:{n:'Hofhaus',pop:4,eat:2,ap:3,c:{h:5,w:4,f:3},need:'Grasland oder Oase'}};
   function lv(h){return h.lv||1}
-  function bName(h){return h.b==='haus'?LV[lv(h)].n:B[h.b].n}
+  function bName(h){return h.b==='haus'?LV[lv(h)].n:FU[h.b]&&h.ul>1?FU[h.b][h.ul].n:B[h.b].n}
   function canUpgrade(s,h){
     if(!h.own||h.b!=='haus')return 'Nur für Wohnhäuser';
     var n=lv(h)+1;if(n>3)return 'Höchste Stufe erreicht';
@@ -367,6 +384,7 @@ var G = (function(){
     if(bk==='hain'){add('f',1,'Obsthain');add('h',1,'Obsthain');if(nb('wald'))add('f',1,'Wald daneben')}
     if(bk==='haus'&&x==='zisterne')add('w',1,'Zisterne');
     if(bk==='haus'&&x==='garten')add('f',2,'Gemüsegarten');
+    if(FU[bk]&&bk===h.b)for(var l=2;l<=ul(h);l++)for(var r in FU[bk][l].y)add(r,FU[bk][l].y[r],FU[bk][l].n);
     return {g:g,src:src};
   }
   // Wirkung eines Bauwerks bk auf h nach außen: [{n, m, r, v, why}]
@@ -407,8 +425,9 @@ var G = (function(){
     water:function(s,h){if(!h.own||h.kind==='fels'||s.ap<1||s.res.w<1)return false;s.ap--;s.res.w--;h.m=Math.min(100,h.m+35);return 'Gewässert: Feuchte '+h.m+' %'},
     build:function(s,h,bk){if(canBuild(s,h,bk))return false;s.ap--;pay(s,B[bk].c);h.b=bk;return B[bk].n+' gebaut'},
     upgrade:function(s,h){if(canUpgrade(s,h))return false;var n=lv(h)+1;s.ap--;pay(s,LV[n].c);h.lv=n;s.log.push('Tag '+s.day+': '+LV[n].n+' gebaut');return LV[n].n+' gebaut'},
+    fieldUp:function(s,h){if(canFieldUp(s,h))return false;var n=ul(h)+1,L=FU[h.b][n];s.ap--;pay(s,L.c);h.ul=n;s.log.push('Tag '+s.day+': '+L.n+' ausgebaut');return L.n+' ausgebaut'},
     extend:function(s,h,xk){if(canExtend(s,h,xk))return false;s.ap--;pay(s,EXT[xk].c);h.x=xk;return EXT[xk].n+' gebaut'},
-    clear:function(s,h){if(!h.own||!h.b||s.ap<1)return false;s.ap--;var n=B[h.b].n;h.b=null;h.x=null;return n+' abgerissen'},
+    clear:function(s,h){if(!h.own||!h.b||s.ap<1)return false;s.ap--;var n=bName(h);h.b=null;h.x=null;h.ul=null;return n+' abgerissen'},
     buy:function(s,h){var c=landCost(s,h);if(h.own||s.ap<1||!afford(s,c))return false;s.ap--;pay(s,c);h.own=true;reveal(s,h);var t=KINDS[h.kind].n;if(t)s.log.push('Tag '+s.day+': '+t+' entdeckt.');return 'Land gekauft'+(t?': '+t+'!':'')},
     // Sammeln auf eigenem oder angrenzendem Wildland, je Feld einmal pro Tag
     gather:function(s,h){
@@ -476,7 +495,7 @@ var G = (function(){
     ms('pop20','Zwanzig Bewohner','Erreiche 20 Bewohner. Lehmhäuser bringen 3, Hofhäuser 4.',function(s){return[pop(s),20]},{kind:'wueste',stage:2,b:'haus',lv:3}),
     ms('land25','Ein grünes Tal','Besitze 25 Felder.',function(s){return[owned(s).length,25]},{kind:'wueste',stage:2,b:'hain'})
   ];
-  return {LV:LV,lv:lv,bName:bName,canUpgrade:canUpgrade,lootKey:lootKey,EXT:EXT,LOOT:LOOT,lootRes:lootRes,canExtend:canExtend,SEASONS:SEASONS,SEASON_TXT:SEASON_TXT,STAGES:STAGES,B:B,KINDS:KINDS,RN:RN,GROW:GROW,key:key,fresh:fresh,season:season,owned:owned,pop:pop,landCost:landCost,afford:afford,canBuild:canBuild,neigh:neigh,yieldOf:yieldOf,outgoing:outgoing,incoming:incoming,moistNext:moistNext,A:A,endDay:endDay,MS:MS};
+  return {FU:FU,ul:ul,canFieldUp:canFieldUp,LV:LV,lv:lv,bName:bName,canUpgrade:canUpgrade,lootKey:lootKey,EXT:EXT,LOOT:LOOT,lootRes:lootRes,canExtend:canExtend,SEASONS:SEASONS,SEASON_TXT:SEASON_TXT,STAGES:STAGES,B:B,KINDS:KINDS,RN:RN,GROW:GROW,key:key,fresh:fresh,season:season,owned:owned,pop:pop,landCost:landCost,afford:afford,canBuild:canBuild,neigh:neigh,yieldOf:yieldOf,outgoing:outgoing,incoming:incoming,moistNext:moistNext,A:A,endDay:endDay,MS:MS};
 })();
 </script>
 
@@ -588,12 +607,10 @@ let tileOrder='';const tileEls=new Map();
 // Feuchte-Tropfen eigener Felder in eigener Ebene über allen Kacheln, damit Nachbarn sie nicht verdecken
 function dropSvg(h){if(!h.own||h.kind==='fels'||h.m>=100)return '';const [x,y]=px(h),id='dc'+h.q+'_'+h.r,f=Math.max(.08,h.m/100),D='M0 -6.5C2.6 -3.2 4.6 -.6 4.6 1.9A4.6 4.6 0 0 1 -4.6 1.9C-4.6 -.6 -2.6 -3.2 0 -6.5Z',top=6.5-f*13;
   return `<g transform="translate(${f1(x-30)} ${f1(y+12)})"><clipPath id="${id}"><rect x="-6" y="${f1(top)}" width="12" height="14"/></clipPath><path d="${D}" fill="rgba(40,25,5,.5)" stroke="#fff6e0" stroke-width="1.3"/><path d="${D}" fill="${h.m<50?'#8cc4ea':'#3d9fd8'}" clip-path="url(#${id})"/></g>`}
-// Ertragspunkte: Acker, Wald und Obsthain bekommen je Bonusquelle über dem Grundertrag einen goldenen Punkt
-// (z. B. feuchter Boden, Teich oder Mühle daneben). Die Herbsternte gilt für alle Äcker und zählt nicht mit.
-const BASEY={acker:['Acker'],wald:['Wald'],hain:['Obsthain']};
-function bonusSvg(h){if(!h.own||!BASEY[h.b])return '';const n=Math.min(3,G.yieldOf(s,h).src.filter(e=>!BASEY[h.b].includes(e[2])&&e[2]!=='Herbsternte').length);if(!n)return '';
-  const [x,y]=px(h);let o='';for(let i=0;i<n;i++)o+=`<circle cx="${f1(x+24+i*6.2)}" cy="${f1(y+13+i*1.8)}" r="2.5" fill="#f2c443" stroke="#fff6e0" stroke-width="1.1"/>`;
-  return `<g><title>${n} Bonus${n>1?'se':''} auf den Ertrag</title>${o}</g>`}
+// Ausbaupunkte: Acker, Wald und Obsthain zeigen je Ausbaustufe über der Grundstufe einen goldenen Punkt
+function bonusSvg(h){if(!h.own||!G.FU[h.b])return '';const n=G.ul(h)-1;if(n<1)return '';
+  const [x,y]=px(h);let o='';for(let i=0;i<n;i++)o+=`<circle cx="${f1(x+24+i*6.2)}" cy="${f1(y+13+i*1.8)}" r="2.6" fill="#f2c443" stroke="#fff6e0" stroke-width="1.1"/>`;
+  return `<g><title>${G.bName(h)}</title>${o}</g>`}
 function drawTiles(hs){
   $('drops').innerHTML=hs.map(h=>dropSvg(h)+bonusSvg(h)).join('');
   const order=hs.map(h=>G.key(h.q,h.r)).join(';');
@@ -669,6 +686,7 @@ function describe(a,h){
   const ap=s.ap<1?'Keine Aktion übrig':'';
   if(a.startsWith('b:')){const k=a.slice(2),b=G.B[k];return{name:b.n,cost:b.c,eff:effects(h,k,null),why:G.canBuild(s,h,k),label:'Bauen'}}
   if(a==='up'){const n=G.lv(h)+1,L=G.LV[n],O=G.LV[n-1];return{name:'Ausbau: '+L.n,cost:L.c,eff:[RI('p','+'+(L.pop-O.pop)),RI('a','+'+(L.ap-O.ap)),L.eat>O.eat?RI('f','−'+(L.eat-O.eat),true):''].join(' '),why:G.canUpgrade(s,h),label:'Ausbauen'}}
+  if(a==='fu'){const n=G.ul(h)+1,L=G.FU[h.b][n];return{name:'Ausbau: '+L.n,cost:L.c,eff:Object.keys(L.y).map(r=>RI(r,'+'+L.y[r])).join(' ')+` <small>dauerhaft, ${n-1} goldene${n>2?'':'r'} Punkt${n>2?'e':''}</small>`,why:G.canFieldUp(s,h),label:'Ausbauen'}}
   if(a.startsWith('x:')){const k=a.slice(2),e=G.EXT[k];return{name:'Ausbau: '+e.n,cost:e.c,eff:extEffects(h,k),why:G.canExtend(s,h,k),label:'Ausbauen'}}
   if(a==='water'){const nx=Math.min(100,h.m+35);return{name:'Wässern',cost:{w:1},eff:`${RI('m',h.m+'% → '+nx+'%')}`,why:ap||(s.res.w<1?'Zu wenig Rohstoffe':''),label:'Wässern'}}
   if(a==='buy'){const c=G.landCost(s,h),kn=G.KINDS[h.kind].n;return{name:'Land kaufen',cost:c,eff:`<small>neues Feld${kn?': '+kn:': Wüste'}, Nachbarland wird sichtbar</small>`,why:ap||(G.afford(s,c)?'':'Zu wenig Rohstoffe'),label:'Kaufen'}}
@@ -710,6 +728,7 @@ function panel(){
       }
     } else {
       if(h.b==='haus'&&G.lv(h)<3){const n=G.lv(h)+1,L=G.LV[n],why=G.canUpgrade(s,h),hard=why&&why!=='Zu wenig Rohstoffe'&&why!=='Keine Aktion übrig';acts+=act('up','lv'+n,L.n,hard?why.replace('Braucht ',''):costRI(L.c),on('up')+(why?'lock':''))}
+      if(G.FU[h.b]&&G.ul(h)<3){const n=G.ul(h)+1,L=G.FU[h.b][n],why=G.canFieldUp(s,h),hard=why&&why!=='Zu wenig Rohstoffe'&&why!=='Keine Aktion übrig';acts+=act('fu',h.b,'Stufe '+n,hard?why.replace('Braucht ',''):costRI(L.c),on('fu')+(why?'lock':''))}
       if(h.b==='haus'&&!h.x&&h.kind!=='fluss')for(const k in G.EXT){const e=G.EXT[k],why=G.canExtend(s,h,k);acts+=act('x:'+k,'x_'+k,e.n,costRI(e.c),on('x:'+k)+(why?'lock':''))}
       acts+=act('clear','clear','Abreißen',RI('a',1),on('clear')+(s.ap<1?'lock':''));
     }
@@ -733,6 +752,7 @@ function exec(a,h){
   if(a.startsWith('b:'))return G.A.build(s,h,a.slice(2));
   if(a.startsWith('x:'))return G.A.extend(s,h,a.slice(2));
   if(a==='up')return G.A.upgrade(s,h);
+  if(a==='fu')return G.A.fieldUp(s,h);
   if(a==='water')return G.A.water(s,h);
   if(a==='buy')return G.A.buy(s,h);
   if(a==='clear')return G.A.clear(s,h);
@@ -770,7 +790,8 @@ function actFx(a,h,before,st0,own0){
   if(!animOn())return;
   const gain={};['w','f','h'].forEach(r=>gain[r]=s.res[r]-before[r]);
   if(a==='water')splash(h);
-  if(a.startsWith('b:')||a==='up'||a.startsWith('x:')){dust(h);pop(h)}
+  if(a.startsWith('b:')||a==='up'||a==='fu'||a.startsWith('x:')){dust(h);pop(h)}
+  if(a==='fu')sparkle(h);
   if(a==='clear')dust(h);
   if(a==='buy'||h.stage>st0)sparkle(h);
   if(Object.values(gain).some(v=>v>0))flyRes(h,gain);
@@ -869,6 +890,7 @@ function bauplan(){
     o+=`</div></div>`+(i<TIERS.length-1?'<div class="arrow" aria-hidden="true">↓</div>':'');
   });
   o+=`<h4>Siedlungsstufen</h4><p class="note">Ein Zelt wächst mit dem Land: erst zum Lehmhaus, dann zum Hofhaus.</p><div class="cards">${[1,2,3].map(n=>{const L=G.LV[n];return card(mini({kind:n===3?'oase':'wueste',stage:n===1?0:n===2?1:1,b:'haus',lv:n},'c'),`${n}. ${L.n}`,`<span>${L.c?costRI(L.c):costRI(G.B.haus.c)}</span><span>${RI('p',L.pop)} ${RI('a','+'+L.ap)} ${RI('f','−'+L.eat,true)}</span>`,`<p>${n===1?'Geht überall, auch auf Wüste und Fels.':n===2?'Ausbau des Zelts. Braucht Steppe oder Oase, geht auch auf Fels als Steinhaus.':'Ausbau des Lehmhauses mit Innenhof. Braucht Grasland oder Oase.'}</p><div class="vars">${[['wueste',0,'Wüste'],['wueste',1,'Steppe'],['wueste',2,'Grasland'],['oase',1,'Oase'],['fels',0,'Fels']].filter(([k,st])=>n===1||(n===2?(k!=='wueste'||st>=1):(k==='oase'||st>=2))).map(([kind,st,nm])=>`<figure>${mini({kind,stage:st,b:'haus',lv:n},'v')}<figcaption>${nm}</figcaption></figure>`).join('')}</div>`)}).join('')}</div>`;
+  o+=`<h4>Feld-Ausbau</h4><p class="note">Acker, Wald und Obsthain lassen sich zweimal ausbauen. Jede Stufe bringt dauerhaft mehr Ertrag und zeigt einen goldenen Punkt auf dem Feld. Stufe 3 braucht Grasland oder Oase.</p><div class="cards">${Object.keys(G.FU).map(k=>[2,3].map(n=>{const L=G.FU[k][n];return card(mini(Object.assign({b:k},SHOW[k]),'c'),L.n,`<span>${costRI(L.c)}</span><span>${Object.keys(L.y).map(r=>RI(r,'+'+L.y[r])).join(' ')}</span>`,`<p>Stufe ${n} für ${G.B[k].n}. ${'●'.repeat(n-1)} auf dem Feld.</p>`)}).join('')).join('')}</div>`;
   o+=`<h4>Wohnhaus-Erweiterung</h4><p class="note">Eine Erweiterung pro Wohnhaus, zusätzlich zur Stufe. Nicht am Fluss.</p><div class="cards">${Object.keys(G.EXT).map(k=>{const e=G.EXT[k];return card(mini({kind:'wueste',stage:1,b:'haus',lv:2,x:k},'c'),e.n,`<span>${costRI(e.c)}</span>`,`<p>${e.d}.</p><div class="vars">${[['wueste',1,'Steppe'],['oase',1,'Oase'],['fels',0,'Fels']].map(([kind,st,n])=>`<figure>${mini({kind,stage:st,b:'haus',lv:2,x:k},'v')}<figcaption>${n}</figcaption></figure>`).join('')}</div>`)}).join('')}</div>`;
   o+=`<h4>Symbole</h4><p class="note">${['w','f','h','p','a','m'].map(k=>`${ICO(k)} ${NAME[k]}`).join(' · ')}</p>`;
   return o;
@@ -956,7 +978,17 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
  const set=v=>{pn.classList.toggle('min',v==='1');gr.setAttribute('aria-expanded',v==='1'?'false':'true')};set(mn);
  gr.addEventListener('click',()=>{mn=mn==='1'?'0':'1';try{localStorage.setItem('gruenland-panel',mn)}catch(e){}set(mn)})}
 // Offline: Service Worker registrieren
-if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&isSecureContext){
+  // Neue Version: Der Service Worker lädt sie im Hintergrund; sobald sie bereit ist, Hinweis mit Knopf zum Neuladen
+  const hadCtrl=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js').then(reg=>{
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})});
+    setInterval(()=>reg.update().catch(()=>{}),30*60*1000);
+  }).catch(()=>{});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtrl)return;const u=document.getElementById('upd');
+    u.innerHTML='<span><b>Neue Version da.</b> Dein Spielstand bleibt erhalten.</span><button class="go" id="updgo">Jetzt laden</button><button class="cx" id="updx" aria-label="Später">✕</button>';u.classList.add('on');
+    document.getElementById('updgo').onclick=()=>location.reload();document.getElementById('updx').onclick=()=>u.classList.remove('on')});
+}
 </script>
 </body>
 </html>
