@@ -650,8 +650,8 @@ const IK=(R*Math.sqrt(3))/640;
 const LVN=['zelt','lehmhaus','hofhaus'];
 const STK=['wueste','steppe','grasland'];
 function terrKey(h){return h.kind==='wueste'?STK[h.stage]:h.kind==='fluss'?STK[h.stage]+'_fluss':h.kind}
-// Flussfelder: fehlt ein Bild für die eigene Stufe, nimm die nächste Stufe darunter, dann darüber
-function terrKeys(h){if(h.kind!=='fluss')return [terrKey(h)];const st=h.stage|0,o=[st];for(let i=st-1;i>=0;i--)o.push(i);for(let i=st+1;i<3;i++)o.push(i);return o.map(i=>STK[i]+'_fluss')}
+// Wüste/Steppe/Grasland und Flussfelder: fehlt ein Bild für die eigene Stufe, nimm die nächste Stufe darunter, dann darüber
+function terrKeys(h){if(h.kind!=='fluss'&&h.kind!=='wueste')return [terrKey(h)];const st=h.stage|0,o=[0,1,2].sort((x,y)=>Math.abs(x-st)-Math.abs(y-st)||x-y);return o.map(i=>h.kind==='fluss'?STK[i]+'_fluss':STK[i])}
 function imgTag(n){const m=IMG[n];return `<image href="tiles/${n}.webp" x="${f1(-m[2]*IK)}" y="${f1(-m[3]*IK)}" width="${f1(m[0]*IK)}" height="${f1(m[1]*IK)}"/>`}
 // Animierte Mühlenflügel: [Nabe x, Nabe y, Matrix a b c d] der Flügelebene je Kachel
 const ANIM={"steppe_muehle_ohne":[-5.24,-23.84,0.1012,0.0423,-0.0197,0.1282,"s"],"steppe_muehle_ohne_s":[-5.24,-23.84,0.1012,0.0423,-0.0197,0.1282,"s"],"grasland_muehle_ohne":[-4.56,-24.47,0.1105,0.0243,-0.0084,0.1429,"s"],"grasland_muehle_ohne_s":[-4.56,-24.47,0.1105,0.0243,-0.0084,0.1429,"s"],"grasland_fluss_lehmhaus_ohne":[3.08,-4.09,0.0412,0,-0.0044,0.0475,"w"],"grasland_fluss_lehmhaus_ohne_s":[3.08,-4.09,0.0412,0,-0.0044,0.0475,"w"],"grasland_fluss_muehle_ohne":[5.19,-3.82,0.0405,0,-0.0037,0.0412,"w"],"grasland_fluss_muehle_ohne_s":[5.19,-3.82,0.0405,0,-0.0037,0.0412,"w"],"steppe_fluss_lehmhaus_ohne":[3.45,-4.08,0.0423,0,-0.0044,0.0489,"w"],"steppe_fluss_lehmhaus_ohne_s":[3.45,-4.08,0.0423,0,-0.0044,0.0489,"w"],"fels_muehle_ohne":[-4.94,-27.19,0.0953,0.0341,-0.0199,0.1076,"s"],"fels_muehle_ohne_s":[-4.94,-27.19,0.0953,0.0341,-0.0199,0.1076,"s"],"oase_muehle_ohne":[-5.75,-18.67,0.0897,0.0295,-0.0172,0.1156,"s"],"oase_muehle_ohne_s":[-5.75,-18.67,0.0897,0.0295,-0.0172,0.1156,"s"],"steppe_fluss_muehle_ohne":[5.14,-3.67,0.0398,0,-0.0037,0.0419,"w"],"steppe_fluss_muehle_ohne_s":[5.14,-3.67,0.0398,0,-0.0037,0.0419,"w"]};
@@ -998,7 +998,7 @@ $('zin').addEventListener('click',()=>zc(1.25));$('zout').addEventListener('clic
 function start(d){
   s=(d&&d.state&&d.state.v===1)?d.state:(loadLocal()||G.fresh((Math.random()*2**31)|0));
   // Alte Spielstände: Haus wird Lehmhaus, Anbau entfällt
-  for(const h of Object.values(s.hx))if(h.b==='haus'&&!h.lv){h.lv=2;if(h.x==='anbau')h.x=null}
+  for(const h of Object.values(s.hx))if(h.b==='haus'&&!h.lv){h.lv=(h.kind==='oase'||h.kind==='fels'||h.stage>=1)?2:1;if(h.x==='anbau')h.x=null}
   render();panTo(s.hx[s.sel]||{q:0,r:0});
   if(s.day===1&&s.ap===3)toast('Tippe dein Wüstenfeld an und wässere es.');
 }
