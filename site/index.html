@@ -85,8 +85,10 @@ header{background:var(--top);color:var(--topink);padding:calc(env(safe-area-inse
 #sky{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
 .cloud{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(70,45,15,.22),rgba(70,45,15,0));mix-blend-mode:multiply}
 .flock{position:absolute;left:0;top:0}
-.flock path{fill:none;stroke:#4a3524;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transform-box:fill-box;transform-origin:center;animation:flap .5s ease-in-out infinite alternate}
-@keyframes flap{to{transform:scaleY(.35)}}.spinw{animation:spinw 9s linear infinite}@keyframes spinw{to{transform:rotate(360deg)}}
+.flock img{position:absolute;height:auto;transform-origin:center}
+.bird{transform:rotate(var(--a));animation:glide 3.2s ease-in-out infinite;filter:drop-shadow(0 1px 1px rgba(40,25,5,.35))}
+@keyframes glide{0%,100%{transform:rotate(var(--a)) scale(1,1)}30%{transform:rotate(calc(var(--a) - 5deg)) scale(.97,1)}65%{transform:rotate(calc(var(--a) + 4deg)) scale(1.02,1)}}
+.bsh{filter:brightness(0) blur(2px);opacity:.16}.spinw{animation:spinw 9s linear infinite}@keyframes spinw{to{transform:rotate(360deg)}}
 @keyframes spin{to{transform:rotate(-360deg)}}
 .hx-top{stroke:rgba(80,55,20,.35);stroke-width:1.2}
 .rim{fill:none;stroke:rgba(255,255,255,.35);stroke-width:1.5}
@@ -808,10 +810,14 @@ function actFx(a,h,before,st0,own0){
 }
 // Himmel: ab und zu ein Vogelschwarm und ein Wolkenschatten über der Karte
 {const sky=$('sky');
- function flock(){if(!animOn()||document.hidden)return;const W=sky.clientWidth,H=sky.clientHeight,n=3+Math.floor(Math.random()*3),y0=H*(.15+Math.random()*.45),ltr=Math.random()<.5;
-  let o='';for(let i=0;i<n;i++){const x=i*14+Math.random()*6,y=Math.abs(i-n/2)*7+Math.random()*4;o+=`<path d="M${x} ${y}q4 -4 7 0q3 -4 7 0" style="animation-delay:${-Math.random()*.5}s"/>`}
-  const f=document.createElement('div');f.className='flock';f.innerHTML=`<svg width="${n*16+20}" height="40" viewBox="-2 -6 ${n*16+20} 40">${o}</svg>`;sky.appendChild(f);
-  const a=ltr?-120:W+20,b=ltr?W+20:-120;f.animate([{transform:`translate(${a}px,${y0}px)`},{transform:`translate(${b}px,${y0-H*.15}px)`}],{duration:12000+Math.random()*6000,easing:'linear'}).onfinish=()=>f.remove()}
+ function flock(){if(!animOn()||document.hidden)return;const W=sky.clientWidth,H=sky.clientHeight,n=2+Math.floor(Math.random()*3),ltr=Math.random()<.5;
+  // Greifvögel im Gleitflug (Bild von oben, Kopf nach oben), Schatten tiefer auf dem Boden
+  const x0=ltr?-140:W+140,x1=ltr?W+140:-140,y0=H*(.2+Math.random()*.5),y1=y0+(Math.random()-.5)*H*.5,ang=Math.atan2(y1-y0,x1-x0)*180/Math.PI+90;
+  const f=document.createElement('div');f.className='flock';let o='';
+  for(let i=0;i<n;i++){const bx=-i*38*(ltr?1:-1)+(Math.random()-.5)*20,by=(i%2?1:-1)*i*22+(Math.random()-.5)*14,w=46+Math.random()*16,d=-Math.random()*3;
+    o+=`<img class="bsh" src="tiles/vogel.webp" alt="" style="left:${bx+26}px;top:${by+40}px;width:${w}px;transform:rotate(${ang}deg)"><img class="bird" src="tiles/vogel.webp" alt="" style="left:${bx}px;top:${by}px;width:${w}px;--a:${ang}deg;animation-delay:${d}s">`}
+  f.innerHTML=o;sky.appendChild(f);
+  f.animate([{transform:`translate(${x0}px,${y0}px)`},{transform:`translate(${x1}px,${y1}px)`}],{duration:16000+Math.random()*6000,easing:'linear'}).onfinish=()=>f.remove()}
  function cloud(){if(!animOn()||document.hidden)return;const W=sky.clientWidth,H=sky.clientHeight,sz=W*(.8+Math.random()*.6),c=document.createElement('div');c.className='cloud';c.style.width=sz+'px';c.style.height=sz*.55+'px';sky.appendChild(c);
   const y=H*(Math.random()*.7)-sz*.2;c.animate([{transform:`translate(${-sz}px,${y}px)`},{transform:`translate(${W+20}px,${y+H*.1}px)`}],{duration:45000+Math.random()*20000,easing:'linear'}).onfinish=()=>c.remove()}
  const loop=(fn,a,b)=>{setTimeout(()=>{fn();loop(fn,a,b)},a+Math.random()*(b-a))};
