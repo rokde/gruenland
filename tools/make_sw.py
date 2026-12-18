@@ -16,7 +16,15 @@ self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.add
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('gruenland-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
-  e.respondWith(caches.match(r,{ignoreSearch:true}).then(hit=>hit||fetch(r).catch(()=>r.mode==='navigate'?caches.match('./'):Response.error())));
+  // Seite selbst: online immer frisch laden (höchstens 4 s warten), offline aus dem Speicher
+  if(r.mode==='navigate'){
+    e.respondWith(Promise.race([fetch(r,{cache:'no-store'}),new Promise((_,no)=>setTimeout(no,4000))])
+      .then(res=>{if(res.ok){const c=res.clone();caches.open(CACHE).then(x=>x.put('./',c))}return res})
+      .catch(()=>caches.match('./')));
+    return;
+  }
+  // Bilder, Schriften usw.: aus dem Speicher, sonst aus dem Netz
+  e.respondWith(caches.match(r,{ignoreSearch:true}).then(hit=>hit||fetch(r)));
 });
 """ % (ver, json.dumps(files, separators=(',', ':')))
 open(os.path.join(ROOT, 'sw.js'), 'w').write(js)
