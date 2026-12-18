@@ -152,15 +152,6 @@
    "geom": "grasland/grasland_muehle_ohne_fluegel.png"
   },
   {
-   "src": "oase/oase_muehle_ohne_rad.png",
-   "name": "oase_muehle_ohne"
-  },
-  {
-   "src": "oase/oase_muehle.png",
-   "name": "oase_muehle",
-   "geom": "oase/oase_muehle_ohne_rad.png"
-  },
-  {
    "src": "fels/fels_muehle_ohne_rad.png",
    "name": "fels_muehle_ohne"
   },
