@@ -86,14 +86,6 @@
    "name": "oase_acker"
   },
   {
-   "src": "oase/oase_brunnen.png",
-   "name": "oase_brunnen"
-  },
-  {
-   "src": "oase/oase_hain.png",
-   "name": "oase_hain"
-  },
-  {
    "src": "oase/oase_hofhaus.png",
    "name": "oase_hofhaus"
   },
