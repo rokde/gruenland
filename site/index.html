@@ -645,6 +645,9 @@ const ANIM={"steppe_muehle_ohne":[-5.24,-23.84,0.1012,0.0423,-0.0197,0.1282,"s"]
 let animPref='1';try{animPref=localStorage.getItem('gruenland-anim')||'1'}catch(e){}
 const animOn=()=>animPref!=='0'&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
 function sails(k){const a=ANIM[k],w=a[6]==='w',src=w?'wasserrad':'fluegel';return `<g transform="translate(${a[0]} ${a[1]}) matrix(${a[2]} ${a[3]} ${a[4]} ${a[5]} 0 0)"><g class="${w?'spinw':'spin'}"><image href="tiles/${src}.webp" x="-160" y="-160" width="320" height="320"/></g></g>`}
+// Erweiterung am Wohnhaus (Zisterne, Gemüsegarten) als kleines Bild vorn auf dem Feld; am Fluss rechts, sonst links
+const EXTI={zisterne:['ext_zisterne',240,161,20,.55],garten:['ext_garten',240,154,28,.5]};
+function extTag(h){const [n,w,ht,sz,cy]=EXTI[h.x],k=sz/w,x=h.kind==='fluss'?19:-21,y=11;return `<image href="tiles/${n}.webp" x="${f1(x-w*k/2)}" y="${f1(y-ht*k*cy)}" width="${f1(w*k)}" height="${f1(ht*k)}"/>`}
 function imgFor(h,soft,still){
   const ts=terrKeys(h),b=h.b==='haus'?LVN[G.lv(h)-1]:h.b,s=soft?'_s':'';
   if(b){
@@ -662,7 +665,7 @@ function imgFor(h,soft,still){
 function tileLocal(h,opt={}){
   seed=(Math.abs((h.q|0)*73856093^(h.r|0)*19349663)%2147483646)+1;
   const tk=tkOf(h),im=imgFor(h,opt.soft,opt.still);let o;
-  if(im&&im.full)o=im.full;
+  if(im&&im.full){o=im.full;if(h.b==='haus'&&h.x&&EXTI[h.x])o+=extTag(h)}
   else if(im){o=im.ground;if(h.b)o+=ART[h.b](tk,h)}
   else{o=soil(h)+baseDeco(h,tk,!!h.b);if(h.b)o+=ART[h.b](tk,h);o+=pg(HV,'url(#sunL)')}
   if(opt.plus)o+=`<circle cx="0" cy="0" r="12" fill="rgba(255,248,234,.92)" stroke="#a88a55" stroke-width="1.5"/><path d="M-6 0h12M0 -6v12" stroke="#7a6243" stroke-width="2.6" stroke-linecap="round"/>`;
