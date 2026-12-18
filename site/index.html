@@ -292,7 +292,9 @@ var G = (function(){
   // Siedlungsstufen: Zelt → Lehmhaus → Hofhaus
   var LV={1:{n:'Beduinenzelt',pop:2,eat:1,ap:1},2:{n:'Lehmhaus',pop:3,eat:2,ap:2,c:{h:3,w:4},need:'Steppe oder Oase'},3:{n:'Hofhaus',pop:4,eat:2,ap:3,c:{h:5,w:4,f:3},need:'Grasland oder Oase'}};
   function lv(h){return h.lv||1}
-  function bName(h){return h.b==='haus'?LV[lv(h)].n:FU[h.b]&&h.ul>1?FU[h.b][h.ul].n:B[h.b].n}
+  // Name eines Bauwerks auf einem Gelände: am Fluss ist die Mühle eine Wassermühle
+  function bn(bk,kind){return bk==='muehle'&&kind==='fluss'?'Wassermühle':B[bk].n}
+  function bName(h){return h.b==='haus'?LV[lv(h)].n:FU[h.b]&&h.ul>1?FU[h.b][h.ul].n:bn(h.b,h.kind)}
   function canUpgrade(s,h){
     if(!h.own||h.b!=='haus')return 'Nur für Wohnhäuser';
     var n=lv(h)+1;if(n>3)return 'Höchste Stufe erreicht';
@@ -428,7 +430,7 @@ var G = (function(){
   }
   var A={
     water:function(s,h){if(!h.own||h.kind==='fels'||s.ap<1||s.res.w<1)return false;s.ap--;s.res.w--;h.m=Math.min(100,h.m+35);return 'Gewässert: Feuchte '+h.m+' %'},
-    build:function(s,h,bk){if(canBuild(s,h,bk))return false;s.ap--;pay(s,B[bk].c);h.b=bk;return B[bk].n+' gebaut'},
+    build:function(s,h,bk){if(canBuild(s,h,bk))return false;s.ap--;pay(s,B[bk].c);h.b=bk;return bn(bk,h.kind)+' gebaut'},
     upgrade:function(s,h){if(canUpgrade(s,h))return false;var n=lv(h)+1;s.ap--;pay(s,LV[n].c);h.lv=n;s.log.push('Tag '+s.day+': '+LV[n].n+' gebaut');return LV[n].n+' gebaut'},
     fieldUp:function(s,h){if(canFieldUp(s,h))return false;var n=ul(h)+1,L=FU[h.b][n];s.ap--;pay(s,L.c);h.ul=n;s.log.push('Tag '+s.day+': '+L.n+' ausgebaut');return L.n+' ausgebaut'},
     extend:function(s,h,xk){if(canExtend(s,h,xk))return false;s.ap--;pay(s,EXT[xk].c);h.x=xk;return EXT[xk].n+' gebaut'},
@@ -500,7 +502,7 @@ var G = (function(){
     ms('pop20','Zwanzig Bewohner','Erreiche 20 Bewohner. Lehmhäuser bringen 3, Hofhäuser 4.',function(s){return[pop(s),20]},{kind:'wueste',stage:2,b:'haus',lv:3}),
     ms('land25','Ein grünes Tal','Besitze 25 Felder.',function(s){return[owned(s).length,25]},{kind:'wueste',stage:2,b:'hain'})
   ];
-  return {camp:camp,FU:FU,ul:ul,canFieldUp:canFieldUp,LV:LV,lv:lv,bName:bName,canUpgrade:canUpgrade,lootKey:lootKey,EXT:EXT,LOOT:LOOT,lootRes:lootRes,canExtend:canExtend,SEASONS:SEASONS,SEASON_TXT:SEASON_TXT,STAGES:STAGES,B:B,KINDS:KINDS,RN:RN,GROW:GROW,key:key,fresh:fresh,season:season,owned:owned,pop:pop,landCost:landCost,afford:afford,canBuild:canBuild,neigh:neigh,yieldOf:yieldOf,outgoing:outgoing,incoming:incoming,moistNext:moistNext,A:A,endDay:endDay,MS:MS};
+  return {bn:bn,camp:camp,FU:FU,ul:ul,canFieldUp:canFieldUp,LV:LV,lv:lv,bName:bName,canUpgrade:canUpgrade,lootKey:lootKey,EXT:EXT,LOOT:LOOT,lootRes:lootRes,canExtend:canExtend,SEASONS:SEASONS,SEASON_TXT:SEASON_TXT,STAGES:STAGES,B:B,KINDS:KINDS,RN:RN,GROW:GROW,key:key,fresh:fresh,season:season,owned:owned,pop:pop,landCost:landCost,afford:afford,canBuild:canBuild,neigh:neigh,yieldOf:yieldOf,outgoing:outgoing,incoming:incoming,moistNext:moistNext,A:A,endDay:endDay,MS:MS};
 })();
 </script>
 
@@ -551,7 +553,7 @@ function terrKey(h){return h.kind==='wueste'?STK[h.stage]:h.kind==='fluss'?STK[h
 function terrKeys(h){if(h.kind!=='fluss'&&h.kind!=='wueste')return [terrKey(h)];const st=h.stage|0,o=[0,1,2].sort((x,y)=>Math.abs(x-st)-Math.abs(y-st)||x-y);return o.map(i=>h.kind==='fluss'?STK[i]+'_fluss':STK[i])}
 function imgTag(n){const m=IMG[n];return `<image href="tiles/${n}.webp" x="${f1(-m[2]*IK)}" y="${f1(-m[3]*IK)}" width="${f1(m[0]*IK)}" height="${f1(m[1]*IK)}"/>`}
 // Animierte Mühlenflügel: [Nabe x, Nabe y, Matrix a b c d] der Flügelebene je Kachel
-const ANIM={"steppe_muehle_ohne":[-5.24,-23.84,0.1012,0.0423,-0.0197,0.1282,"s"],"steppe_muehle_ohne_s":[-5.24,-23.84,0.1012,0.0423,-0.0197,0.1282,"s"],"grasland_muehle_ohne":[-4.56,-24.47,0.1105,0.0243,-0.0084,0.1429,"s"],"grasland_muehle_ohne_s":[-4.56,-24.47,0.1105,0.0243,-0.0084,0.1429,"s"],"grasland_fluss_lehmhaus_ohne":[3.08,-4.09,0.0412,0,-0.0044,0.0475,"w"],"grasland_fluss_lehmhaus_ohne_s":[3.08,-4.09,0.0412,0,-0.0044,0.0475,"w"],"grasland_fluss_muehle_ohne":[5.19,-3.82,0.0405,0,-0.0037,0.0412,"w"],"grasland_fluss_muehle_ohne_s":[5.19,-3.82,0.0405,0,-0.0037,0.0412,"w"],"steppe_fluss_lehmhaus_ohne":[3.45,-4.08,0.0423,0,-0.0044,0.0489,"w"],"steppe_fluss_lehmhaus_ohne_s":[3.45,-4.08,0.0423,0,-0.0044,0.0489,"w"],"fels_muehle_ohne":[-4.94,-27.19,0.0953,0.0341,-0.0199,0.1076,"s"],"fels_muehle_ohne_s":[-4.94,-27.19,0.0953,0.0341,-0.0199,0.1076,"s"],"oase_muehle_ohne":[-5.75,-18.67,0.0897,0.0295,-0.0172,0.1156,"s"],"oase_muehle_ohne_s":[-5.75,-18.67,0.0897,0.0295,-0.0172,0.1156,"s"],"steppe_fluss_muehle_ohne":[5.14,-3.67,0.0398,0,-0.0037,0.0419,"w"],"steppe_fluss_muehle_ohne_s":[5.14,-3.67,0.0398,0,-0.0037,0.0419,"w"]};
+const ANIM={"steppe_muehle_ohne":[-5.24,-23.84,0.1012,0.0423,-0.0197,0.1282,"s"],"steppe_muehle_ohne_s":[-5.24,-23.84,0.1012,0.0423,-0.0197,0.1282,"s"],"grasland_muehle_ohne":[-4.56,-24.47,0.1105,0.0243,-0.0084,0.1429,"s"],"grasland_muehle_ohne_s":[-4.56,-24.47,0.1105,0.0243,-0.0084,0.1429,"s"],"grasland_fluss_lehmhaus_ohne":[3.07,-4.09,0.0372,0.007,0.0055,0.0416,"w"],"grasland_fluss_lehmhaus_ohne_s":[3.07,-4.09,0.0372,0.007,0.0055,0.0416,"w"],"grasland_fluss_muehle_ohne":[8.39,-4.43,0.0298,0.0035,0.0041,0.0412,"w"],"grasland_fluss_muehle_ohne_s":[8.39,-4.43,0.0298,0.0035,0.0041,0.0412,"w"],"steppe_fluss_lehmhaus_ohne":[3.44,-4.08,0.0339,0.0108,0.0063,0.0472,"w"],"steppe_fluss_lehmhaus_ohne_s":[3.44,-4.08,0.0339,0.0108,0.0063,0.0472,"w"],"fels_muehle_ohne":[-4.94,-27.19,0.0953,0.0341,-0.0199,0.1076,"s"],"fels_muehle_ohne_s":[-4.94,-27.19,0.0953,0.0341,-0.0199,0.1076,"s"],"oase_muehle_ohne":[-5.75,-18.67,0.0897,0.0295,-0.0172,0.1156,"s"],"oase_muehle_ohne_s":[-5.75,-18.67,0.0897,0.0295,-0.0172,0.1156,"s"],"steppe_fluss_muehle_ohne":[8.33,-4.28,0.0291,0.007,0.011,0.044,"w"],"steppe_fluss_muehle_ohne_s":[8.33,-4.28,0.0291,0.007,0.011,0.044,"w"]};
 let animPref='1';try{animPref=localStorage.getItem('gruenland-anim')||'1'}catch(e){}
 const animOn=()=>animPref!=='0'&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
 function sails(k){const a=ANIM[k],w=a[6]==='w',src=w?'wasserrad':'fluegel';return `<g transform="translate(${a[0]} ${a[1]}) matrix(${a[2]} ${a[3]} ${a[4]} ${a[5]} 0 0)"><g class="${w?'spinw':'spin'}"><image href="tiles/${src}.webp" x="-160" y="-160" width="320" height="320"/></g></g>`}
@@ -695,7 +697,7 @@ function extEffects(h,x){
 // Beschreibung der Vorschau: {name, cost, eff, why, label}
 function describe(a,h){
   const ap=s.ap<1?'Keine Aktion übrig':'';
-  if(a.startsWith('b:')){const k=a.slice(2),b=G.B[k];return{name:b.n,cost:b.c,eff:effects(h,k,null),why:G.canBuild(s,h,k),label:'Bauen'}}
+  if(a.startsWith('b:')){const k=a.slice(2),b=G.B[k];return{name:G.bn(k,h.kind),cost:b.c,eff:effects(h,k,null),why:G.canBuild(s,h,k),label:'Bauen'}}
   if(a==='up'){const n=G.lv(h)+1,L=G.LV[n],O=G.LV[n-1];return{name:'Ausbau: '+L.n,cost:L.c,eff:[RI('p','+'+(L.pop-O.pop)),RI('a','+'+(L.ap-O.ap)),L.eat>O.eat?RI('f','−'+(L.eat-O.eat),true):''].join(' '),why:G.canUpgrade(s,h),label:'Ausbauen'}}
   if(a==='fu'){const n=G.ul(h)+1,L=G.FU[h.b][n];return{name:'Ausbau: '+L.n,cost:L.c,eff:Object.keys(L.y).map(r=>RI(r,'+'+L.y[r])).join(' ')+` <small>dauerhaft, ${n-1} goldene${n>2?'':'r'} Punkt${n>2?'e':''}</small>`,why:G.canFieldUp(s,h),label:'Ausbauen'}}
   if(a.startsWith('x:')){const k=a.slice(2),e=G.EXT[k];return{name:'Ausbau: '+e.n,cost:e.c,eff:extEffects(h,k),why:G.canExtend(s,h,k),label:'Ausbauen'}}
@@ -736,7 +738,7 @@ function panel(){
       bl.sort((a,b)=>a.hard-b.hard);
       for(const {k,why,hard} of bl){
         const b=G.B[k];
-        acts+=act('b:'+k,k,b.n,hard?why.replace('Braucht ','').replace('Ab ','ab ').replace(' Bewohnern',' '+ICO('p')):costRI(b.c),on('b:'+k)+(why?'lock':''));
+        acts+=act('b:'+k,k,G.bn(k,h.kind),hard?why.replace('Braucht ','').replace('Ab ','ab ').replace(' Bewohnern',' '+ICO('p')):costRI(b.c),on('b:'+k)+(why?'lock':''));
       }
     } else {
       if(h.b==='haus'&&G.lv(h)<3){const n=G.lv(h)+1,L=G.LV[n],why=G.canUpgrade(s,h),hard=why&&why!=='Zu wenig Rohstoffe'&&why!=='Keine Aktion übrig';acts+=act('up','lv'+n,L.n,hard?why.replace('Braucht ',''):costRI(L.c),on('up')+(why?'lock':''))}
@@ -904,7 +906,7 @@ function bauplan(){
   TIERS.forEach((t,i)=>{
     const open=!t.p||G.pop(s)>=t.p;
     o+=`<div class="tier"><div class="th">${t.h?mini(t.h,'t'):`<span class="tp">${ICO('p')}</span>`}<b>${t.n}</b>${t.p?`<span class="lk ${open?'ok':''}">${open?'freigeschaltet':G.pop(s)+' von '+t.p+' Bewohnern'}</span>`:''}</div><div class="cards">`;
-    o+=t.ks.map(k=>{const b=G.B[k];return card(mini(Object.assign({b:k},SHOW[k]),'c'),b.n,`<span>${costRI(b.c)}</span><span>${bring(k)}</span>`,`<p>${b.d}.${b.m?' Braucht '+b.m+' % Feuchte.':''}</p><div class="vars">${variants(k)}</div>`,open?'':'locked')}).join('');
+    o+=t.ks.map(k=>{const b=G.B[k];return card(mini(Object.assign({b:k},SHOW[k]),'c'),b.n,`<span>${costRI(b.c)}</span><span>${bring(k)}</span>`,`<p>${b.d}.${b.m?' Braucht '+b.m+' % Feuchte.':''}${k==='muehle'?' Am Fluss wird sie zur Wassermühle.':''}</p><div class="vars">${variants(k)}</div>`,open?'':'locked')}).join('');
     o+=`</div></div>`+(i<TIERS.length-1?'<div class="arrow" aria-hidden="true">↓</div>':'');
   });
   o+=`<h4>Siedlungsstufen</h4><p class="note">Ein Zelt wächst mit dem Land: erst zum Lehmhaus, dann zum Hofhaus.</p><div class="cards">${[1,2,3].map(n=>{const L=G.LV[n];return card(mini({kind:n===3?'oase':'wueste',stage:n===1?0:n===2?1:1,b:'haus',lv:n},'c'),`${n}. ${L.n}`,`<span>${L.c?costRI(L.c):costRI(G.B.haus.c)}</span><span>${RI('p',L.pop)} ${RI('a','+'+L.ap)} ${RI('f','−'+L.eat,true)}</span>`,`<p>${n===1?'Geht überall, auch auf Wüste und Fels.':n===2?'Ausbau des Zelts. Braucht Steppe oder Oase, geht auch auf Fels als Steinhaus.':'Ausbau des Lehmhauses mit Innenhof. Braucht Grasland oder Oase.'}</p><div class="vars">${[['wueste',0,'Wüste'],['wueste',1,'Steppe'],['wueste',2,'Grasland'],['oase',1,'Oase'],['fels',0,'Fels']].filter(([k,st])=>n===1||(n===2?(k!=='wueste'||st>=1):(k==='oase'||st>=2))).map(([kind,st,nm])=>`<figure>${mini({kind,stage:st,b:'haus',lv:n},'v')}<figcaption>${nm}</figcaption></figure>`).join('')}</div>`)}).join('')}</div>`;
