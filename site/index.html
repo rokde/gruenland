@@ -482,6 +482,7 @@ var G = (function(){
 
 <script>
 {
+// Spielstand-Schlüssel nie mehr ändern: neue Felder im Spielstand beim Laden ergänzen statt den Schlüssel zu wechseln
 const SAVE='gruenland-v2', S3=Math.sqrt(3), R=50, D=16, SY=.62;
 const $=id=>document.getElementById(id);
 const svg=$('svg'), tiles=$('tiles'), fx=$('fx'), fl=$('fl');
@@ -915,7 +916,8 @@ $('zin').addEventListener('click',()=>zc(1.25));$('zout').addEventListener('clic
 
 function start(d){
   s=(d&&d.state&&d.state.v===1)?d.state:(loadLocal()||G.fresh((Math.random()*2**31)|0));
-  // Alte Spielstände: Haus wird Lehmhaus, Anbau entfällt
+  // Speicher als dauerhaft markieren, damit der Browser den Spielstand nicht bei Platzmangel löscht
+  try{navigator.storage?.persist?.()}catch(e){}
   render();panTo(s.hx[s.sel]||{q:0,r:0});
   if(s.day===1&&s.ap===3)toast('Tippe dein Wüstenfeld an und wässere es.');
 }
