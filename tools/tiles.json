@@ -87,19 +87,12 @@
   },
   {
    "src": "oase/oase_hofhaus.png",
-   "name": "oase_hofhaus"
+   "name": "oase_hofhaus",
+   "geom": "oase/oase_acker.png"
   },
   {
    "src": "oase/oase_lehmhaus.png",
    "name": "oase_lehmhaus"
-  },
-  {
-   "src": "oase/oase_teich.png",
-   "name": "oase_teich"
-  },
-  {
-   "src": "oase/oase_wald.png",
-   "name": "oase_wald"
   },
   {
    "src": "oase/oase_zelt.png",
