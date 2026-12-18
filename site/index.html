@@ -176,6 +176,21 @@ header{background:var(--top);color:var(--topink);padding:calc(env(safe-area-inse
 #ap i.u{background:var(--line)}
 #end{min-height:44px;border:0;border-radius:14px;background:var(--acc);color:#fff;font-weight:800;padding:0 18px;font-size:15px;box-shadow:0 3px 0 #1f6a4d}
 #end:active{transform:translateY(2px);box-shadow:0 1px 0 #1f6a4d}
+#win{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,rgba(255,226,140,.55),rgba(40,25,8,.72));padding:20px}
+#win.on{display:flex;animation:wfade .5s ease-out}@keyframes wfade{from{opacity:0}}
+#win .wc{position:relative;background:var(--card);border-radius:24px;padding:22px 20px 18px;max-width:340px;text-align:center;box-shadow:0 18px 50px rgba(40,25,5,.45);animation:wpop .7s cubic-bezier(.2,1.4,.4,1)}
+@keyframes wpop{from{transform:scale(.6);opacity:0}}
+#win img{border-radius:22px;margin-top:-56px;box-shadow:0 8px 20px rgba(40,25,5,.35)}
+#win h2{font:800 30px/1.1 'Baloo 2',sans-serif;margin:10px 0 6px;color:var(--acc)}
+#win p{margin:4px 0;font-size:15px}
+#win .wst{display:flex;gap:8px;justify-content:center;margin:12px 0}
+#win .wst span{background:var(--soft);border-radius:12px;padding:6px 10px;font-size:12px;color:var(--mut);min-width:70px}
+#win .wst b{display:block;font:800 22px 'Baloo 2',sans-serif;color:var(--ink)}
+#win .go{margin-top:10px;width:100%;min-height:46px;font-size:16px}
+#win .stars{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#win .stars i{position:absolute;top:-20px;width:12px;height:12px;background:#ffd45a;clip-path:polygon(50% 0,61% 38%,100% 50%,61% 62%,50% 100%,39% 62%,0 50%,39% 38%);animation:fall linear infinite}
+@keyframes fall{to{top:105%;rotate:200deg}}
+@media (prefers-reduced-motion:reduce){#win .wc,#win.on{animation:none}}
 </style>
 <section id="panel">
   <button id="grip" aria-label="Aktionsleiste ein- oder ausklappen" aria-expanded="true"><i></i></button>
@@ -247,6 +262,7 @@ svg.t{width:26px;height:28px}
 .arrow{text-align:center;color:var(--mut);font-weight:800;font-size:18px;line-height:1;margin:2px 0}
 </style>
 <div id="sheet" role="dialog" aria-modal="true"><div id="sheetIn"></div></div>
+<div id="win"></div>
 
 <script>
 // ===== Spielkern (ohne DOM) =====
@@ -854,13 +870,30 @@ function play(rep){
   rep.grown.forEach(g=>{const h=s.hx[g.k];if(!h)return;const [x,y]=px(h);o+=`<polygon class="glow" points="${poly(x,y,R-3)}" pointer-events="none"/>`});
   fl.innerHTML=o;setTimeout(()=>{fl.innerHTML=''},4000);
 }
-$('end').addEventListener('click',()=>{preview=null;const rep=G.endDay(s);render();summary(rep)});
+$('end').addEventListener('click',()=>{preview=null;const rep=G.endDay(s);checkWin();render();summary(rep)});
 
 function sheet(html){$('sheetIn').innerHTML=html;$('sheet').classList.add('on');$('sheetIn').querySelector('.ok,.x')?.focus()}
-function closeSheet(){$('sheet').classList.remove('on');if(pending){play(pending);pending=null}}
+function closeSheet(){$('sheet').classList.remove('on');if(pending){play(pending);pending=null}if(winNext){winNext=false;setTimeout(showWin,pending===null?600:600)}}
+// ===== Großer Erfolg: alle Meilensteine erreicht =====
+let winNext=false;
+function checkWin(){if(!s.won&&G.MS.every(m=>s.ms[m[0]])){s.won=s.day;save();winNext=true}}
+function showWin(){
+  const w=$('win'),n=G.owned(s).length;
+  let stars='';if(animOn())for(let i=0;i<36;i++)stars+=`<i style="left:${(Math.random()*100).toFixed(1)}%;animation-delay:${(Math.random()*2.5).toFixed(2)}s;animation-duration:${(2.6+Math.random()*2).toFixed(2)}s;transform:scale(${(.6+Math.random()*.8).toFixed(2)})"></i>`;
+  w.innerHTML=`<div class="stars">${stars}</div><div class="wc" role="dialog" aria-modal="true" aria-labelledby="wt">
+    <img src="icons/icon-192.png" alt="" width="96" height="96">
+    <h2 id="wt">Deine Wüste lebt!</h2>
+    <p>Aus einem einzigen Wüstenfeld ist in ${s.won} Tagen ein grünes Land geworden.</p>
+    <div class="wst"><span><b>${n}</b>Felder</span><span><b>${G.pop(s)}</b>Bewohner</span><span><b>${G.MS.length}</b>Meilensteine</span></div>
+    <p class="note">Alle Meilensteine sind erreicht. Du kannst einfach weiterbauen.</p>
+    <button class="go" id="wok">Weiterspielen</button></div>`;
+  w.classList.add('on');$('wok').focus();$('wok').onclick=()=>w.classList.remove('on');
+  if(animOn())G.owned(s).forEach((h,i)=>setTimeout(()=>sparkle(h),i*60));
+}
 $('sheet').addEventListener('click',e=>{
   const x=e.target.closest('[data-x]')?.dataset.x;
   if(x==='close')closeSheet();
+  if(x==='win'){closeSheet();setTimeout(showWin,250);return}
   if(x==='install'){doInstall();return}
   if(x==='inst-off'){try{localStorage.setItem('gruenland-inst','0')}catch(e){}$('inst').classList.remove('on');return}
   if(x==='anim'){animPref=animPref==='0'?'1':'0';try{localStorage.setItem('gruenland-anim',animPref)}catch(e){}menu();draw();return}
@@ -931,7 +964,7 @@ function logItem(l){
 function chronik(){
   const got=G.MS.filter(m=>s.ms[m[0]]).length,next=G.MS.find(m=>!s.ms[m[0]]);
   const stat=(v,l)=>`<div class="st"><b>${v}</b><span>${l}</span></div>`;
-  let o=`<div class="stats">${stat(s.day,'Tage')}${stat(G.owned(s).length,'Felder')}${stat(G.pop(s),'Bewohner')}${stat(got+'/'+G.MS.length,'Meilensteine')}</div><h4>Meilensteine</h4><div class="mss">`;
+  let o=(s.won?`<div class="row"><button class="btn" data-x="win">🏆 Deine Wüste lebt – seit Tag ${s.won}</button></div>`:'')+`<div class="stats">${stat(s.day,'Tage')}${stat(G.owned(s).length,'Felder')}${stat(G.pop(s),'Bewohner')}${stat(got+'/'+G.MS.length,'Meilensteine')}</div><h4>Meilensteine</h4><div class="mss">`;
   o+=G.MS.map(m=>{const d=s.ms[m[0]],[c,z]=m[4](s),pct=Math.min(100,Math.round(c/z*100));
     return `<div class="msc${d?' done':''}${m===next?' next':''}">${mini(m[5],'c')}<div><b>${m[2]}</b><span>${m[3]}</span>${d?`<em>Erreicht an Tag ${d}</em>`:`<div class="pb"><i style="width:${pct}%"></i></div><em>${Math.min(c,z)} von ${z}${m===next?' · als Nächstes':''}</em>`}</div></div>`}).join('');
   o+=`</div><h4>Tagebuch</h4><ol class="log">${s.log.slice(-40).reverse().map(logItem).join('')}</ol>`;
