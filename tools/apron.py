@@ -38,4 +38,5 @@ def apron(src,dst,seed=3):
     bl=cv2.GaussianBlur(out[:,:,:3].astype(np.float32),(0,0),3)
     out[m,:3]=bl[m]
     Image.fromarray(np.clip(out,0,255).astype('uint8')).save(dst)
-for n in sys.argv[1:]:apron(n+'.png','a_'+n+'.png')
+if __name__=="__main__":
+    for n in sys.argv[1:]:apron(n+'.png','a_'+n+'.png')
