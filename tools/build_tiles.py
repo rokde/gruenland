@@ -11,7 +11,7 @@ import numpy as np
 from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
-import norm, apron, extpos
+import norm, apron, extpos, glint
 
 TW = 640                      # Kachelbreite in Pixeln (Spiel: IK = R*sqrt(3)/TW)
 norm.TW = TW
@@ -35,6 +35,10 @@ def build(entries):
             im.save(os.path.join(TILES, name + suf + '.webp'), 'WEBP', quality=78, method=6)
             meta[name + suf] = [im.width, im.height, round(v['ax'] - bb[0], 1), round(v['ay'] - bb[1], 1)]
             meta['_geo_' + name + suf] = dict(W=v['W'], sy=v['sy'], bbx=bb[0], bby=bb[1], src=e['src'])
+            if not suf:
+                pts = glint.find(os.path.join(work, name + '.png'), v, TW)
+                if pts: meta['_glint_' + name] = pts
+                else: meta.pop('_glint_' + name, None)
             if not suf and re.search(r'_(zelt|lehmhaus|hofhaus)', name) and '_fluss' not in name: meta['_ext_' + name] = extpos.find(os.path.join(work, name + '.png'), v, TW)
         print(name, 'W=%.0f sy=%.3f' % (v['W'], v['sy']))
     json.dump(meta, open(meta_path, 'w'))
@@ -44,8 +48,10 @@ def write_game(meta):
     p = os.path.join(ROOT, 'site', 'index.html'); s = open(p).read()
     img = {k: v for k, v in meta.items() if not k.startswith('_')}
     ext = {k[5:]: v for k, v in meta.items() if k.startswith('_ext_') and v}
+    gl = {k[7:]: v for k, v in meta.items() if k.startswith('_glint_')}
     s = re.sub(r'const IMG=\{.*?\};', lambda m: 'const IMG=' + json.dumps(img, separators=(',', ':')) + ';', s, count=1, flags=re.S)
     s = re.sub(r'const EXTPOS=\{.*?\};', lambda m: 'const EXTPOS=' + json.dumps(ext, separators=(',', ':')) + ';', s, count=1, flags=re.S)
+    s = re.sub(r'const GLINT=\{.*?\};', lambda m: 'const GLINT=' + json.dumps(gl, separators=(',', ':')) + ';', s, count=1, flags=re.S)
     open(p, 'w').write(s)
 
 if __name__ == '__main__':
